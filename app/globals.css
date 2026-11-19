@@ -1200,3 +1200,41 @@ button { font-family: inherit; cursor: pointer; }
   .rb-card-meta,
   .rb-label { font-size: 12.5px; }
 }
+
+/* ====================================================================
+   LANGUAGE SWITCH
+   Three short codes (EN · FR · ES). Sits in the desktop nav, the mobile
+   drawer and the footer. The longer selectors are needed because
+   `.rb-nav a` and `.rb-mobile-drawer a` style every link inside them.
+   ==================================================================== */
+.rb-lang { display: inline-flex; align-items: center; gap: 2px; margin: 0 4px; }
+.rb-nav .rb-lang a,
+.rb-lang a {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+  transition: opacity 0.15s, background 0.15s;
+}
+.rb-nav .rb-lang a:hover, .rb-lang a:hover { opacity: 1; }
+.rb-nav .rb-lang a.active, .rb-lang a.active { opacity: 1; color: var(--gold); }
+.rb-header.scrolled .rb-nav .rb-lang a.active { color: var(--gold-dark, #A8892F); }
+
+.rb-mobile-drawer .rb-lang-drawer {
+  display: flex; gap: 8px; margin: 0; padding: 12px 0;
+  border-bottom: 1px solid var(--border, #E8EBF0);
+}
+.rb-mobile-drawer .rb-lang-drawer a {
+  border-bottom: none;
+  min-width: 48px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 12px; font-size: 14px;
+  border: 1px solid var(--border, #E8EBF0); border-radius: 10px;
+}
+.rb-mobile-drawer .rb-lang-drawer a.active {
+  background: var(--navy); color: #fff; border-color: var(--navy); opacity: 1;
+}
+.rb-flinks .rb-lang-footer a { color: inherit; }
+.rb-flinks .rb-lang-footer a.active { color: var(--gold-bright); }

@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import SavedNavLink from "@/app/components/SavedNavLink";
 import { meta } from "@/lib/brand";
+import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
+import { LOCALES, LOCALE_NAMES, LOCALE_SHORT, LOCALE_TAGS, switchLocalePath } from "@/lib/i18n/config";
 
 // THE header and footer. Every page uses these.
 //
@@ -30,13 +33,46 @@ function Bolt() {
   );
 }
 
-/** One nav, in one order, everywhere. */
+/** One nav, in one order, everywhere. Labels come from the dictionary. */
 const NAV = [
-  { href: "/search",     label: "Properties" },
-  { href: "/#how",       label: "How it works" },
-  { href: "/landlords",  label: "Property Partners" },
-  { href: "/contact",    label: "Contact" },
+  { href: "/search",     key: "properties" },
+  { href: "/#how",       key: "how" },
+  { href: "/landlords",  key: "partners" },
+  { href: "/contact",    key: "contact" },
 ];
+
+/**
+ * The language switch. Plain links to the same page in each language, so it
+ * works without JavaScript and Google can follow it. The query string is kept
+ * (filters on the search page survive a language change); it is read on click
+ * rather than during render, because the server cannot see it and rendering it
+ * would make the server and browser HTML disagree.
+ */
+function LangSwitch({ className = "rb-lang" }) {
+  const lang = useLang();
+  const pathname = usePathname() || "/";
+  return (
+    <div className={className} role="navigation" aria-label="Language">
+      {LOCALES.map(l => (
+        <a
+          key={l}
+          href={switchLocalePath(pathname, l)}
+          hrefLang={LOCALE_TAGS[l]}
+          lang={LOCALE_TAGS[l]}
+          title={LOCALE_NAMES[l]}
+          aria-current={l === lang ? "true" : undefined}
+          className={l === lang ? "active" : undefined}
+          onClick={(e) => {
+            const extra = window.location.search + window.location.hash;
+            if (extra) { e.preventDefault(); window.location.href = switchLocalePath(pathname, l) + extra; }
+          }}
+        >
+          {LOCALE_SHORT[l]}
+        </a>
+      ))}
+    </div>
+  );
+}
 
 /**
  * @param {"solid"|"hero"|"static"} variant  "hero" starts transparent over the
@@ -46,6 +82,8 @@ const NAV = [
 export function SiteHeader({ variant = "solid" }) {
   const [scrolled, setScrolled] = useState(variant !== "hero");
   const [menuOpen, setMenuOpen] = useState(false);
+  const t = useT();
+  const lp = useLocalePath();
 
   useEffect(() => {
     if (variant !== "hero") return;           // only the hero variant changes
@@ -63,15 +101,16 @@ export function SiteHeader({ variant = "solid" }) {
           full-height flex layout where a fixed bar would overlay the filters
           and break the map's height. */}
       <header className={`rb-header${scrolled ? " scrolled" : ""}${variant === "static" ? " rb-header-static" : ""}`}>
-        <a href="/" className="rb-logo"><Bolt /> RentBolt</a>
+        <a href={lp("/")} className="rb-logo"><Bolt /> RentBolt</a>
         <nav className="rb-nav">
-          {NAV.map(n => <a key={n.href} href={n.href}>{n.label}</a>)}
+          {NAV.map(n => <a key={n.href} href={lp(n.href)}>{t.nav[n.key]}</a>)}
           <SavedNavLink />
-          <a href="/find-a-place" className="rb-nav-cta">Find a Place</a>
+          <LangSwitch />
+          <a href={lp("/find-a-place")} className="rb-nav-cta">{t.nav.findAPlace}</a>
         </nav>
         {/* Lived only on the homepage and the landlords page before, so every
             other page was unusable on a phone once the nav collapsed. */}
-        <button className="rb-hamburger" onClick={() => setMenuOpen(m => !m)} aria-label="Menu" aria-expanded={menuOpen}>
+        <button className="rb-hamburger" onClick={() => setMenuOpen(m => !m)} aria-label={t.nav.menu} aria-expanded={menuOpen}>
           <span className={`rb-ham-icon${menuOpen ? " open" : ""}`}>
             <span /><span /><span />
           </span>
@@ -80,9 +119,10 @@ export function SiteHeader({ variant = "solid" }) {
 
       {menuOpen && (
         <div className="rb-mobile-drawer">
-          {NAV.map(n => <a key={n.href} href={n.href} onClick={close}>{n.label}</a>)}
-          <a href="/saved" onClick={close}>Saved</a>
-          <a href="/find-a-place" className="rb-mobile-cta" onClick={close}>Find a Place →</a>
+          {NAV.map(n => <a key={n.href} href={lp(n.href)} onClick={close}>{t.nav[n.key]}</a>)}
+          <a href={lp("/saved")} onClick={close}>{t.nav.saved}</a>
+          <LangSwitch className="rb-lang rb-lang-drawer" />
+          <a href={lp("/find-a-place")} className="rb-mobile-cta" onClick={close}>{t.nav.findAPlace} →</a>
         </div>
       )}
     </>
@@ -90,50 +130,51 @@ export function SiteHeader({ variant = "solid" }) {
 }
 
 export function SiteFooter() {
+  const t = useT();
+  const lp = useLocalePath();
+  const f = t.footer;
   return (
     <footer className="rb-footer">
       <div className="rb-fgrid">
         <div className="rb-fbrand">
-          <a href="/" className="rb-logo"><Bolt /> RentBolt</a>
-          <p className="rb-fdesc">
-            Apartments, rooms and homes for rent. RentBolt connects renters from
-            around the world with prime properties in core urban cities.
-          </p>
+          <a href={lp("/")} className="rb-logo"><Bolt /> RentBolt</a>
+          <p className="rb-fdesc">{f.blurb}</p>
         </div>
         <div className="rb-fcol">
-          <h4>Renters</h4>
+          <h4>{f.renters}</h4>
           <ul>
-            <li><a href="/search">Browse apartments</a></li>
-            <li><a href="/#how">How it works</a></li>
-            <li><a href="/#cities">Cities</a></li>
-            <li><a href="/find-a-place">Find a Place</a></li>
+            <li><a href={lp("/search")}>{f.browse}</a></li>
+            <li><a href={lp("/#how")}>{t.nav.how}</a></li>
+            <li><a href={lp("/#cities")}>{f.cities}</a></li>
+            <li><a href={lp("/find-a-place")}>{t.nav.findAPlace}</a></li>
           </ul>
         </div>
         <div className="rb-fcol">
-          <h4>Property Owners</h4>
+          <h4>{f.owners}</h4>
           <ul>
-            <li><a href="/landlords">Our services</a></li>
-            <li><a href="https://calendly.com/rentwithbolt/discoverycall">Discovery call</a></li>
-            <li><a href="/landlords#faq">Why RentBolt</a></li>
+            <li><a href={lp("/landlords")}>{f.services}</a></li>
+            <li><a href="https://calendly.com/rentwithbolt/discoverycall">{f.discovery}</a></li>
+            <li><a href={lp("/landlords#faq")}>{f.why}</a></li>
           </ul>
         </div>
         <div className="rb-fcol">
-          <h4>Get in touch</h4>
+          <h4>{f.touch}</h4>
           <ul>
             {/* hello@ is the public address. rent@ is kept for lead handling
                 and is not advertised here. */}
             <li><a href={`tel:${meta.phone.replace(/[^\d+]/g, "")}`}>{meta.phone}</a></li>
             <li><a href={`mailto:${meta.emailPublic}`}>{meta.emailPublic}</a></li>
-            <li><a href="/contact">227 Galt #320</a></li>
-            <li><a href="/contact">Montréal, QC H4G 2P3</a></li>
+            <li><a href={lp("/contact")}>227 Galt #320</a></li>
+            <li><a href={lp("/contact")}>Montréal, QC H4G 2P3</a></li>
           </ul>
         </div>
       </div>
       <div className="rb-fbottom">
-        <div>© {new Date().getFullYear()} RentBolt · All rights reserved</div>
+        <div>© {new Date().getFullYear()} RentBolt · {f.rights}</div>
         <div className="rb-flinks">
-          <a href="/contact">Contact</a>
-          <a href="/landlords">Property Owners</a>
+          <LangSwitch className="rb-lang rb-lang-footer" />
+          <a href={lp("/contact")}>{t.nav.contact}</a>
+          <a href={lp("/landlords")}>{f.owners}</a>
         </div>
       </div>
     </footer>

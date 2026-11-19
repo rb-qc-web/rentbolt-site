@@ -1,16 +1,18 @@
 "use client";
 
 import { useFavourites } from "@/lib/useFavourites";
+import { useT } from "@/lib/i18n/LangContext";
 
 export default function FavouriteButton({ id, className = "" }) {
   const { isFavourite, toggle, ready } = useFavourites();
   const on = ready && isFavourite(id);
+  const t = useT();
 
   return (
     <button
       type="button"
       className={`rb-fav${on ? " on" : ""} ${className}`}
-      aria-label={on ? "Remove from saved" : "Save this building"}
+      aria-label={on ? t.common.unsave : t.common.save}
       aria-pressed={on}
       onClick={(e) => {
         // Cards are links; don't navigate when the heart is clicked.
