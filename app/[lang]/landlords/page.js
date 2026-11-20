@@ -4,8 +4,10 @@ import { useState } from "react";
 import "./landlords.css";
 import { meta } from "@/lib/brand";
 import { submitLead } from "@/lib/submitLead";
-import { CITY_LABELS } from "@/lib/cityContent";
+import { CITY_PAGES } from "@/lib/cityContent";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
+import { useLang, useT } from "@/lib/i18n/LangContext";
+import { errorText } from "@/lib/i18n/format";
 
 const navy = "#0A1F5C";
 const navyDark = "#040E2A";
@@ -15,109 +17,16 @@ const border = "#E8EBF0";
 const textMid = "#5A6278";
 const textMute = "#8B92A5";
 
-const STATS = [
-  { value: "12,000+", label: "Weekly rental inquiries" },
-  { value: "40,000+", label: "Active units under mandate" },
-  { value: "6", label: "Languages spoken" },
-  { value: "$0", label: "Upfront cost" },
-];
-
-const WHY = [
-  {
-    icon: "⚡",
-    title: "Fast referrals",
-    desc: "First tenant referred in 11–14 days, on average.",
-  },
-  {
-    icon: "✅",
-    title: "Pre-qualified tenants only",
-    desc: "Pre-qualified files submitted for your approval — you only see candidates who've passed our screening.",
-  },
-  {
-    icon: "💸",
-    title: "100% results based",
-    desc: "No upfront fee, subscription, or pay-per lead. Our service fee is tied entirely to a completed signed lease.",
-  },
-  {
-    icon: "🌍",
-    title: "International reach",
-    desc: "We actively recruit tenants from abroad — international students, relocating professionals, newcomers. Our team speaks 6 languages.",
-  },
-  {
-    icon: "📢",
-    title: "Cross-market exposure",
-    desc: "Your units get promoted across all our active markets simultaneously. A renter looking in Montreal might end up in your Ottawa building.",
-  },
-  {
-    icon: "🤝",
-    title: "We handle the leasing workload",
-    desc: "Showings, follow-ups, applications, qualification — your team stays focused on operations while ours fills the units.",
-  },
-];
-
-const HOW = [
-  { step: "01", title: "Sign a simple mandate", desc: "One-page agreement. No exclusivity required." },
-  { step: "02", title: "We list and promote", desc: "Your units go live across our platform and are pushed to our active tenant pool immediately." },
-  { step: "03", title: "We qualify, you approve", desc: "We screen applicants and send you a vetted shortlist. You retain full approval rights." },
-  { step: "04", title: "Lease signed, invoice sent", desc: "Once a lease is executed, we invoice a single placement fee. No ongoing costs." },
-];
-
-const CLIENTS = [
-  "Large-scale building developers",
-  "Multi-residential property managers",
-  "Student residence operators",
-  "Corporate relocation partners",
-  "Co-living operators",
-];
-
-const FAQS = [
-  {
-    q: "How much does RentBolt charge?",
-    a: "Our fee is 100% performance-based — no upfront costs, no subscriptions, and no charges if we don't place a tenant. You only pay once a lease is signed.",
-  },
-  {
-    q: "Do I have to give you exclusivity?",
-    a: "While you can, we don't require it. You're free to continue marketing your units however you like — we work alongside whatever you already have in place.",
-  },
-  {
-    q: "What markets do you cover?",
-    a: "Montréal, Ottawa, Toronto, Mississauga, Ajax, London and Kitchener-Waterloo, with more opening as we grow. If your building is just outside one of those, ask — it is often still worth a conversation.",
-  },
-  {
-    q: "Who qualifies the tenants?",
-    a: "We do. Our team runs credit checks and verifies employment or enrollment before presenting any applicant to you. You only see candidates who've passed our screening.",
-  },
-  {
-    q: "How quickly can you start?",
-    a: "Fast. Once a mandate is signed, your units are typically live on our platform within 24–48 hours and pushed to our active tenant pool the same day.",
-  },
-  {
-    q: "What property types do you work with?",
-    a: "Apartments, condos, townhouses, student residences, co-living units, and furnished corporate rentals. If it's residential, we can work with it.",
-  },
-];
+// The words for every list on this page live in the dictionaries
+// (partners.*), in the same order as the icons and step numbers here.
+const WHY_ICONS = ["⚡", "✅", "💸", "🌍", "📢", "🤝"];
+const HERO_ICONS = ["⚡", "✅", "🕐", "💸", "📊"];
+const STEP_NUMBERS = ["01", "02", "03", "04"];
 
 // Who they are, not how many doors they have. Unit count is a question for the
 // first call; this is the one that routes the enquiry to the right person.
-// Listed in the order a partner experiences them, so the panel reads as a
-// process rather than a feature dump.
-const SERVICES = [
-  "Multi-platform lead generation",
-  "Visit pre-qualification",
-  "7 days a week visits",
-  "Application vetting",
-  "Lease generation",
-  "Reporting & dynamic feedback",
-];
-
-const ROLE_TYPES = [
-  // "or ownership group" carries the representing case — the person filling
-  // this in is often an asset manager or a VP, not the owner personally —
-  // without repeating "I am or represent" on all three lines.
-  { label: "Property owner or ownership group", value: "Property owner" },
-  { label: "Property developer", value: "Property developer" },
-  { label: "Property management company", value: "Property management company" },
-];
+// These are the values sent to the team; the labels shown are partners.roles.
+const ROLE_VALUES = ["Property owner", "Property developer", "Property management company"];
 
 const INIT_FORM = { name: "", email: "", phone: "", company: "", city: "", role: "", message: "" };
 
@@ -170,6 +79,9 @@ function PartnershipForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const lang = useLang();
+  const t = useT();
+  const p = t.partners;
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const canSubmit = form.name.trim() && form.email.trim();
@@ -179,10 +91,10 @@ function PartnershipForm() {
     setError("");
     setSubmitting(true);
     try {
-      await submitLead({ kind: "landlord", ...form });
+      await submitLead({ kind: "landlord", lang, ...form });
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      setError(errorText(t, err.message));
     } finally {
       setSubmitting(false);
     }
@@ -195,8 +107,8 @@ function PartnershipForm() {
           width: 64, height: 64, borderRadius: "50%", background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)`,
           display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, color: gold,
         }}>✓</div>
-        <h3 style={{ fontSize: 20, fontWeight: 800, color: navy, margin: 0 }}>Got it — we'll be in touch.</h3>
-        <p style={{ fontSize: 14, color: textMid, margin: 0, lineHeight: 1.6 }}>Expect a call or email from our team within one business day.</p>
+        <h3 style={{ fontSize: 20, fontWeight: 800, color: navy, margin: 0 }}>{p.doneTitle}</h3>
+        <p style={{ fontSize: 14, color: textMid, margin: 0, lineHeight: 1.6 }}>{p.doneText}</p>
       </div>
     );
   }
@@ -204,28 +116,30 @@ function PartnershipForm() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} className="lp-grid-form">
-        <input placeholder="Full name *" value={form.name} onChange={e => set("name", e.target.value)}
+        <input placeholder={p.namePh} value={form.name} onChange={e => set("name", e.target.value)}
           onFocus={() => setFocused("name")} onBlur={() => setFocused(null)}
           style={{ ...inputStyle, borderColor: focused === "name" ? navy : border }} />
-        <input type="email" placeholder="Email *" value={form.email} onChange={e => set("email", e.target.value)}
+        <input type="email" placeholder={p.emailPh} value={form.email} onChange={e => set("email", e.target.value)}
           onFocus={() => setFocused("email")} onBlur={() => setFocused(null)}
           style={{ ...inputStyle, borderColor: focused === "email" ? navy : border }} />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} className="lp-grid-form">
-        <input type="tel" placeholder="Phone" value={form.phone} onChange={e => set("phone", e.target.value)}
+        <input type="tel" placeholder={p.phonePh} value={form.phone} onChange={e => set("phone", e.target.value)}
           onFocus={() => setFocused("phone")} onBlur={() => setFocused(null)}
           style={{ ...inputStyle, borderColor: focused === "phone" ? navy : border }} />
-        <input placeholder="Company / Property name" value={form.company} onChange={e => set("company", e.target.value)}
+        <input placeholder={p.companyPh} value={form.company} onChange={e => set("company", e.target.value)}
           onFocus={() => setFocused("company")} onBlur={() => setFocused(null)}
           style={{ ...inputStyle, borderColor: focused === "company" ? navy : border }} />
       </div>
       <div style={{ position: "relative" }}>
         <select value={form.city} onChange={e => set("city", e.target.value)}
           style={{ ...inputStyle, appearance: "none", paddingRight: 36, cursor: "pointer", color: form.city ? navy : textMute }}>
-          <option value="">City / Market</option>
-          {[...CITY_LABELS, "Other"].map(c =>
-            <option key={c} value={c}>{c}</option>
+          <option value="">{p.cityPh}</option>
+          {/* value is what the team receives; the label is translated */}
+          {CITY_PAGES.map(c =>
+            <option key={c.slug} value={c.display}>{t.cities[c.city] || c.display}</option>
           )}
+          <option value="Other">{p.other}</option>
         </select>
         <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: textMute }}>▾</span>
       </div>
@@ -234,9 +148,10 @@ function PartnershipForm() {
           and would wrap to three illegible lines across four columns. */}
       <div role="radiogroup" aria-labelledby="rb-role-q" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <p id="rb-role-q" style={{ fontSize: 13, fontWeight: 700, color: navy, margin: "4px 0 2px" }}>
-          Which best describes you?
+          {p.roleQ}
         </p>
-        {ROLE_TYPES.map(r => {
+        {ROLE_VALUES.map(value => {
+          const r = { value, label: p.roles[value] || value };
           const on = form.role === r.value;
           return (
             <button key={r.value} type="button" role="radio" aria-checked={on}
@@ -261,7 +176,7 @@ function PartnershipForm() {
           );
         })}
       </div>
-      <textarea placeholder="Tell us about your vacancies (optional)" value={form.message} onChange={e => set("message", e.target.value)}
+      <textarea placeholder={p.messagePh} value={form.message} onChange={e => set("message", e.target.value)}
         onFocus={() => setFocused("msg")} onBlur={() => setFocused(null)}
         rows={3} style={{ ...inputStyle, borderColor: focused === "msg" ? navy : border, resize: "vertical", lineHeight: 1.6 }} />
       <button type="button" onClick={handleSubmit} disabled={!canSubmit || submitting} style={{
@@ -270,7 +185,7 @@ function PartnershipForm() {
         background: canSubmit && !submitting ? `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)` : "#C5CBE0",
         color: "#fff", boxShadow: canSubmit && !submitting ? "0 6px 24px rgba(10,31,92,0.25)" : "none", transition: "all 0.2s",
       }}>
-        {submitting ? "Sending…" : "Get in Touch →"}
+        {submitting ? p.sending : p.submit}
       </button>
       {error && (
         <p style={{
@@ -278,13 +193,14 @@ function PartnershipForm() {
           border: "1px solid #FECACA", color: "#B42318", fontSize: 13, fontWeight: 600, textAlign: "center",
         }}>{error}</p>
       )}
-      {!error && !canSubmit && <p style={{ textAlign: "center", fontSize: 12, color: textMute, margin: 0 }}>Name and email required</p>}
+      {!error && !canSubmit && <p style={{ textAlign: "center", fontSize: 12, color: textMute, margin: 0 }}>{p.required}</p>}
     </div>
   );
 }
 
 export default function LandlordsPage() {
   const [mobileMenu, setMobileMenu] = useState(false);
+  const p = useT().partners;
   return (
     <>
       {/* ── HEADER ── */}
@@ -297,14 +213,14 @@ export default function LandlordsPage() {
         <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
           <div>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 16 }}>
-              Property Developers, Owners, & Managers
+              {p.eyebrow}
             </p>
             <h1 style={{ fontSize: "clamp(30px, 5vw, 52px)", fontWeight: 800, lineHeight: 1.1, margin: "0 0 22px", letterSpacing: "-1px" }}>
-              Supercharge Your Leasing<br />
-              <span style={{ color: gold }}>Engine with RentBolt.</span>
+              {p.h1a}<br />
+              <span style={{ color: gold }}>{p.h1b}</span>
             </h1>
             <p style={{ fontSize: 17, color: "rgba(255,255,255,0.65)", maxWidth: 460, lineHeight: 1.7, marginBottom: 32 }}>
-              Partner with RentBolt to gain access to a large pool of clients from a new demographic.
+              {p.heroText}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <a href="#contact" style={{
@@ -312,13 +228,13 @@ export default function LandlordsPage() {
                 background: gold, color: navy, padding: "14px 28px",
                 borderRadius: 12, fontWeight: 800, fontSize: 15, textDecoration: "none",
                 boxShadow: "0 4px 20px rgba(201,168,76,0.35)",
-              }}>Get Started →</a>
+              }}>{p.getStarted}</a>
               <a href={meta.calendly} target="_blank" rel="noopener noreferrer" style={{
                 display: "inline-flex", alignItems: "center",
                 background: "rgba(255,255,255,0.08)", color: "#fff", padding: "14px 28px",
                 borderRadius: 12, fontWeight: 700, fontSize: 15, textDecoration: "none",
                 border: "1.5px solid rgba(255,255,255,0.18)",
-              }}>Book a Discovery Call</a>
+              }}>{p.bookCall}</a>
             </div>
           </div>
 
@@ -328,15 +244,9 @@ export default function LandlordsPage() {
             border: "1.5px solid rgba(255,255,255,0.12)",
           }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 24 }}>
-              Why partners choose us
+              {p.whyChoose}
             </p>
-            {[
-              { icon: "⚡", text: "First tenant referred in 11–14 days, on average" },
-              { icon: "✅", text: "Pre-qualified files submitted for your approval" },
-              { icon: "🕐", text: "7 days a week — after hours and weekends visits" },
-              { icon: "💸", text: "100% results based — zero cost until lease signed" },
-              { icon: "📊", text: "12,000+ active rental inquiries per week" },
-            ].map(item => (
+            {p.heroPoints.map((text, i) => ({ icon: HERO_ICONS[i], text })).map(item => (
               <div key={item.text} style={{
                 display: "flex", alignItems: "flex-start", gap: 14,
                 padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.07)",
@@ -352,8 +262,8 @@ export default function LandlordsPage() {
       {/* ── STATS ── */}
       <section style={{ background: "#fff", borderBottom: `1px solid ${border}`, padding: "44px 32px" }}>
         <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 0, textAlign: "center" }} className="lp-grid-4">
-          {STATS.map((s, i) => (
-            <div key={s.label} style={{ padding: "0 24px", borderRight: i < STATS.length - 1 ? `1px solid ${border}` : "none" }}>
+          {p.stats.map((s, i) => (
+            <div key={s.label} style={{ padding: "0 24px", borderRight: i < p.stats.length - 1 ? `1px solid ${border}` : "none" }}>
               <div style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 800, color: navy, letterSpacing: "-1px", lineHeight: 1 }}>{s.value}</div>
               <div style={{ fontSize: 13, color: textMute, fontWeight: 500, marginTop: 6 }}>{s.label}</div>
             </div>
@@ -366,16 +276,16 @@ export default function LandlordsPage() {
         <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
           <div>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>
-              Who we work with
+              {p.whoEyebrow}
             </p>
             <h2 style={{ fontSize: "clamp(24px, 3.5vw, 36px)", fontWeight: 800, color: navy, margin: "0 0 18px", lineHeight: 1.2 }}>
-              Trusted by some of Canada's largest owners and managers
+              {p.whoTitle}
             </h2>
             <p style={{ fontSize: 15, color: textMid, lineHeight: 1.7, marginBottom: 28 }}>
-              From multi-unit portfolios to large-scale developments — if you have residential vacancies, we're built to fill them.
+              {p.whoText}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {CLIENTS.map(c => (
+              {p.clients.map(c => (
                 <div key={c} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{
                     width: 22, height: 22, borderRadius: "50%", background: "rgba(201,168,76,0.15)",
@@ -390,12 +300,12 @@ export default function LandlordsPage() {
 
           <div style={{ background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)`, borderRadius: 20, padding: "36px 32px", color: "#fff" }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 20 }}>
-              Our service
+              {p.serviceEyebrow}
             </p>
             {/* What a partner actually gets, in the order it happens. The list
                 of markets that used to sit here told an owner nothing about
                 whether to work with us. */}
-            {SERVICES.map(item => (
+            {p.services.map(item => (
               <div key={item} style={{
                 display: "flex", alignItems: "center", gap: 12,
                 padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.08)",
@@ -417,16 +327,16 @@ export default function LandlordsPage() {
       <section style={{ background: "#fff", padding: "80px 32px" }}>
         <div style={{ maxWidth: 960, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 52 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>Why RentBolt</p>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.whyEyebrow}</p>
             <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: "0 0 14px", lineHeight: 1.2 }}>
-              Built differently from day one
+              {p.whyTitle}
             </h2>
             <p style={{ fontSize: 16, color: textMid, maxWidth: 500, margin: "0 auto", lineHeight: 1.65 }}>
-              We built the leasing infrastructure so you don't have to maintain it.
+              {p.whyText}
             </p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
-            {WHY.map(item => (
+            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).map(item => (
               <div key={item.title} style={{ background: bg, borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
                 <div style={{ fontSize: 28, marginBottom: 14 }}>{item.icon}</div>
                 <h3 style={{ fontSize: 15, fontWeight: 800, color: navy, margin: "0 0 10px", lineHeight: 1.3 }}>{item.title}</h3>
@@ -441,13 +351,13 @@ export default function LandlordsPage() {
       <section style={{ background: bg, padding: "80px 32px" }}>
         <div style={{ maxWidth: 960, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 52 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>Simple process</p>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.howEyebrow}</p>
             <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: 0, lineHeight: 1.2 }}>
-              How the partnership works
+              {p.howTitle}
             </h2>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 0, position: "relative" }} className="lp-grid-steps">
-            {HOW.map((step, i) => (
+            {p.how.map((h, i) => ({ ...h, step: STEP_NUMBERS[i] })).map((step, i) => (
               <div key={step.step} style={{ textAlign: "center", padding: "0 20px", position: "relative" }}>
                 {/* The line joining one step to the next. It carries a class
                     rather than being selected on its inline style: the rule
@@ -456,7 +366,7 @@ export default function LandlordsPage() {
                     styles without the space after the colon, so it never
                     matched. The line stayed visible on mobile and pushed the
                     page 120px wider than the screen. */}
-                {i < HOW.length - 1 && (
+                {i < p.how.length - 1 && (
                   <div className="lp-step-line" style={{
                     position: "absolute", top: 28, left: "60%", width: "80%", height: 2,
                     background: `linear-gradient(to right, ${gold}, ${border})`, zIndex: 0,
@@ -480,13 +390,13 @@ export default function LandlordsPage() {
       <section style={{ background: "#fff", padding: "80px 32px" }}>
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>Common questions</p>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.faqEyebrow}</p>
             <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: 0, lineHeight: 1.2 }}>
-              Everything you need to know
+              {p.faqTitle}
             </h2>
           </div>
           <div style={{ borderTop: `1px solid ${border}` }}>
-            {FAQS.map(faq => <FaqItem key={faq.q} q={faq.q} a={faq.a} />)}
+            {p.faqs.map(faq => <FaqItem key={faq.q} q={faq.q} a={faq.a} />)}
           </div>
         </div>
       </section>
@@ -495,19 +405,19 @@ export default function LandlordsPage() {
       <section id="contact" style={{ background: bg, padding: "80px 32px" }}>
         <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "start" }} className="lp-grid-2">
           <div style={{ paddingTop: 8 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 16 }}>Let's talk</p>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 16 }}>{p.talkEyebrow}</p>
             <h2 style={{ fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 800, color: navy, margin: "0 0 18px", lineHeight: 1.15, letterSpacing: "-0.5px" }}>
-              Ready to fill your vacancies faster?
+              {p.talkTitle}
             </h2>
             <p style={{ fontSize: 15, color: textMid, lineHeight: 1.7, marginBottom: 32 }}>
-              Tell us about your properties and we'll reach out within one business day. Prefer a call? Book directly below.
+              {p.talkText}
             </p>
             <a href={meta.calendly} target="_blank" rel="noopener noreferrer" style={{
               display: "inline-flex", alignItems: "center", gap: 8,
               background: gold, color: navy, padding: "13px 24px",
               borderRadius: 12, fontWeight: 800, fontSize: 14, textDecoration: "none",
               boxShadow: "0 4px 16px rgba(201,168,76,0.3)", marginBottom: 32,
-            }}>📞 Book a Discovery Call</a>
+            }}>{p.talkCall}</a>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <a href={`tel:${meta.phone}`} style={{ fontSize: 14, color: textMid, textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ color: gold }}>📱</span> {meta.phone}
@@ -522,8 +432,8 @@ export default function LandlordsPage() {
             background: "#fff", borderRadius: 20, padding: "36px 32px",
             boxShadow: "0 4px 32px rgba(10,31,92,0.08)", border: `1px solid ${border}`,
           }}>
-            <h3 style={{ fontSize: 17, fontWeight: 800, color: navy, margin: "0 0 6px" }}>Get in touch</h3>
-            <p style={{ fontSize: 13, color: textMute, margin: "0 0 24px" }}>Our team will help you understand if we are a fit.</p>
+            <h3 style={{ fontSize: 17, fontWeight: 800, color: navy, margin: "0 0 6px" }}>{p.formTitle}</h3>
+            <p style={{ fontSize: 13, color: textMute, margin: "0 0 24px" }}>{p.formSub}</p>
             <PartnershipForm />
           </div>
         </div>

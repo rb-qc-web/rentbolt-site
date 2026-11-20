@@ -1,11 +1,17 @@
 import { meta, brand } from "@/lib/brand";
 import { marketsIn } from "@/lib/cityContent";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
+import { getDict } from "@/lib/i18n";
+import { alternatesFor } from "@/lib/i18n/seo";
 
-export const metadata = {
-  title: "Contact | RentBolt",
-  description: "Get in touch with RentBolt — we're here to help you find your next home.",
-};
+export function generateMetadata({ params }) {
+  const t = getDict(params.lang);
+  return {
+    title: { absolute: t.contact.metaTitle },
+    description: t.contact.metaDesc,
+    alternates: alternatesFor(params.lang, "/contact"),
+  };
+}
 
 const navy = brand.navy;
 const navyDark = brand.navyDark;
@@ -30,47 +36,25 @@ function Bolt() {
   );
 }
 
-const CHANNELS = [
-  {
-    icon: "📞",
-    label: "Phone",
-    value: meta.phone,
-    href: `tel:${meta.phone}`,
-    sub: "Mon–Fri, 9am–6pm ET",
-  },
-  {
-    icon: "✉️",
-    label: "Email",
-    value: meta.emailPublic,
-    href: `mailto:${meta.emailPublic}`,
-    sub: "We respond within one business day",
-  },
-  {
-    icon: "📅",
-    label: "Book a call",
-    value: "Schedule a discovery call",
-    href: meta.calendly,
-    sub: "15-min intro call with our team",
-    external: true,
-  },
-];
+export default function ContactPage({ params }) {
+  const t = getDict(params.lang);
+  const c = t.contact;
 
-const OFFICES = [
-  {
-    province: "Quebec",
-    flag: "🔵",
-    address: meta.addressQC,
-    markets: marketsIn("QC").map(m => m.name),
-  },
-  {
-    province: "Ontario",
-    flag: "🔴",
-    address: meta.addressON,
-    markets: marketsIn("ON").map(m => m.name),
-  },
-];
+  const CHANNELS = [
+    { icon: "📞", label: c.phone, value: meta.phone, href: `tel:${meta.phone}`, sub: c.phoneSub },
+    { icon: "✉️", label: c.email, value: meta.emailPublic, href: `mailto:${meta.emailPublic}`, sub: c.emailSub },
+    { icon: "📅", label: c.call, value: c.callValue, href: meta.calendly, sub: c.callSub, external: true },
+  ];
 
-export default function ContactPage() {
+  // m.dataCity is the Monday value; the dictionary holds what to show for it.
+  const marketNames = (region) =>
+    marketsIn(region).map(m => t.cities[m.dataCity] || m.name);
+
+  const OFFICES = [
+    { province: c.quebec, flag: "🔵", address: meta.addressQC, markets: marketNames("QC") },
+    { province: c.ontario, flag: "🔴", address: meta.addressON, markets: marketNames("ON") },
+  ];
+
   return (
     <>
       {/* HEADER */}
@@ -85,13 +69,13 @@ export default function ContactPage() {
           padding: "138px 32px 56px", textAlign: "center", color: "#fff",
         }}>
           <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 14 }}>
-            Get in touch
+            {c.eyebrow}
           </p>
           <h1 style={{ fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 800, margin: "0 0 14px", lineHeight: 1.15, letterSpacing: "-1px" }}>
-            We're here to help
+            {c.title}
           </h1>
           <p style={{ fontSize: 16, color: "rgba(255,255,255,0.65)", maxWidth: 420, margin: "0 auto" }}>
-            Whether you're looking for a home or a leasing partner — reach out and we'll get back to you fast.
+            {c.sub}
           </p>
         </div>
 
@@ -124,7 +108,7 @@ export default function ContactPage() {
           {/* OFFICES */}
           <div style={{ marginTop: 48 }}>
             <h2 style={{ fontSize: 13, fontWeight: 700, color: textMute, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 20 }}>
-              Our offices
+              {c.offices}
             </h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }} className="cp-offices">
               {OFFICES.map(o => (
@@ -154,7 +138,7 @@ export default function ContactPage() {
           {/* SOCIAL */}
           <div style={{ marginTop: 48, textAlign: "center" }}>
             <h2 style={{ fontSize: 13, fontWeight: 700, color: textMute, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 20 }}>
-              Follow us
+              {c.follow}
             </h2>
             <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
               {Object.entries(meta.social).map(([name, url]) => (

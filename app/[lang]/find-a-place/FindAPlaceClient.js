@@ -3,10 +3,14 @@
 import { useState } from "react";
 import { brand } from "@/lib/brand";
 import { submitLead } from "@/lib/submitLead";
-import { CITY_LABELS } from "@/lib/cityContent";
+import { CITY_PAGES } from "@/lib/cityContent";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
+import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
+import { money, errorText } from "@/lib/i18n/format";
 
-const CITIES = CITY_LABELS;
+// `value` is what the team receives (unchanged from before); the label shown
+// comes from the dictionary.
+const CITIES = CITY_PAGES.map(c => ({ value: c.display, city: c.city }));
 const UNIT_TYPES = ["Studio", "1 Bedroom", "2 Bedrooms", "3 Bedrooms", "4+ Bedrooms", "Loft", "Townhouse"];
 const MUST_HAVES = ["Parking", "In-suite laundry", "Balcony", "AC", "Dishwasher", "Gym", "Pool", "Storage", "EV charging", "Concierge", "Elevator", "Rooftop"];
 const PET_TYPES = ["Cat", "Small Dog (<25 lbs)", "Large Dog (>25 lbs)"];
@@ -96,8 +100,10 @@ function Field({ label, required, hint, children }) {
 }
 
 function BudgetSlider({ min, max, onMinChange, onMaxChange }) {
+  const lang = useLang();
+  const f = useT().fap;
   const pct = (v) => ((v - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN)) * 100;
-  const fmt = (v) => v >= BUDGET_MAX ? "$5,000+" : `$${v.toLocaleString()}`;
+  const fmt = (v) => v >= BUDGET_MAX ? `${money(lang, BUDGET_MAX)}+` : money(lang, v);
 
   const trackStyle = {
     position: "relative", height: 6, borderRadius: 3,
@@ -115,11 +121,11 @@ function BudgetSlider({ min, max, onMinChange, onMaxChange }) {
     <div>
       {/* Labels */}
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-        <span style={{ fontSize: 13, color: "#8B92A5" }}>Min</span>
+        <span style={{ fontSize: 13, color: "#8B92A5" }}>{f.min}</span>
         <span style={{ fontSize: 15, fontWeight: 800, color: brand.navy }}>
           {fmt(min)} — {fmt(max)}
         </span>
-        <span style={{ fontSize: 13, color: "#8B92A5" }}>Max</span>
+        <span style={{ fontSize: 13, color: "#8B92A5" }}>{f.max}</span>
       </div>
 
       {/* Track + overlapping range inputs */}
@@ -140,7 +146,7 @@ function BudgetSlider({ min, max, onMinChange, onMaxChange }) {
       </div>
 
       <p style={{ fontSize: 12, color: "#8B92A5", marginTop: 8, fontStyle: "italic" }}>
-        We'll do our best to respect it 🙏
+        {f.respect}
       </p>
 
       {/* Slider thumb styles via injected CSS */}
@@ -179,6 +185,11 @@ export default function FindAPlaceClient() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [focused, setFocused] = useState(null);
+  const lang = useLang();
+  const t = useT();
+  const f = t.fap;
+  // Label for a choice; the value itself stays English for the team.
+  const opt = (v) => f.options[v] || v;
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const toggleArr = (k, v) => set(k, form[k].includes(v) ? form[k].filter(x => x !== v) : [...form[k], v]);
@@ -190,10 +201,10 @@ export default function FindAPlaceClient() {
     setError("");
     setSubmitting(true);
     try {
-      await submitLead({ kind: "tenant", ...form });
+      await submitLead({ kind: "tenant", lang, ...form });
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      setError(errorText(t, err.message));
     } finally {
       setSubmitting(false);
     }
@@ -213,13 +224,13 @@ export default function FindAPlaceClient() {
               color: "#fff", padding: "130px 32px 52px", textAlign: "center",
             }}>
               <p style={{ fontSize: 12, fontWeight: 700, color: brand.gold, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 12 }}>
-                Let's find your home
+                {f.eyebrow}
               </p>
               <h1 style={{ fontSize: "clamp(28px, 5vw, 44px)", fontWeight: 800, margin: "0 0 16px", lineHeight: 1.15 }}>
-                Tell us what you're looking for
+                {f.title}
               </h1>
               <p style={{ fontSize: 16, color: "rgba(255,255,255,0.7)", maxWidth: 480, margin: "0 auto" }}>
-                A RentBolt agent will match you with available units — usually within a few hours.
+                {f.sub}
               </p>
             </div>
 
@@ -231,24 +242,24 @@ export default function FindAPlaceClient() {
               }}>
 
                 {/* WHERE & WHAT */}
-                <Section title="Where & What" icon="📍">
-                  <Field label="Where do you want to live?" required>
+                <Section title={f.whereWhat} icon="📍">
+                  <Field label={f.where} required>
                     <div style={{ position: "relative" }}>
                       <select
                         value={form.city} onChange={e => set("city", e.target.value)}
                         style={{ ...inputStyle, appearance: "none", paddingRight: 40, cursor: "pointer" }}
                       >
-                        <option value="">Select a city…</option>
-                        {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+                        <option value="">{f.selectCity}</option>
+                        {CITIES.map(c => <option key={c.value} value={c.value}>{t.cities[c.city] || c.value}</option>)}
                       </select>
                       <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "#8B92A5" }}>▾</span>
                     </div>
                   </Field>
 
-                  <Field label="Unit type" hint="(pick all that apply)">
+                  <Field label={f.unitType} hint={f.pickAll}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                      {UNIT_TYPES.map(t => (
-                        <Pill key={t} label={t} active={form.unitTypes.includes(t)} onClick={() => toggleArr("unitTypes", t)} />
+                      {UNIT_TYPES.map(u => (
+                        <Pill key={u} label={opt(u)} active={form.unitTypes.includes(u)} onClick={() => toggleArr("unitTypes", u)} />
                       ))}
                     </div>
                   </Field>
@@ -257,8 +268,8 @@ export default function FindAPlaceClient() {
                 <Divider />
 
                 {/* BUDGET */}
-                <Section title="Budget" icon="💰">
-                  <Field label="Monthly budget range">
+                <Section title={f.budget} icon="💰">
+                  <Field label={f.budgetRange}>
                     <BudgetSlider
                       min={form.budgetMin} max={form.budgetMax}
                       onMinChange={v => set("budgetMin", v)}
@@ -270,7 +281,7 @@ export default function FindAPlaceClient() {
                 <Divider />
 
                 {/* MOVE-IN */}
-                <Section title="Desired move-in date" icon="📅">
+                <Section title={f.moveIn} icon="📅">
                   <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
                     <div style={{ flex: 1, minWidth: 180 }}>
                       <input
@@ -288,7 +299,7 @@ export default function FindAPlaceClient() {
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", userSelect: "none" }}>
                       <Toggle checked={form.flexible} onChange={v => set("flexible", v)} />
-                      <span style={{ fontSize: 14, fontWeight: 600, color: "#5A6278" }}>I'm flexible</span>
+                      <span style={{ fontSize: 14, fontWeight: 600, color: "#5A6278" }}>{f.flexible}</span>
                     </label>
                   </div>
                 </Section>
@@ -296,20 +307,20 @@ export default function FindAPlaceClient() {
                 <Divider />
 
                 {/* PREFERENCES */}
-                <Section title="Preferences" icon="✨">
+                <Section title={f.preferences} icon="✨">
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-                    <Field label="Furnished?">
+                    <Field label={f.furnished}>
                       <div style={{ display: "flex", gap: 8 }}>
                         {["Yes", "No", "Either"].map(o => (
-                          <SegmentBtn key={o} label={o} active={form.furnished === o} onClick={() => set("furnished", o)} />
+                          <SegmentBtn key={o} label={opt(o)} active={form.furnished === o} onClick={() => set("furnished", o)} />
                         ))}
                       </div>
                     </Field>
 
-                    <Field label="Pets?">
+                    <Field label={f.pets}>
                       <div style={{ display: "flex", gap: 8 }}>
                         {["Yes", "No"].map(o => (
-                          <SegmentBtn key={o} label={o} active={form.pets === o} onClick={() => set("pets", o)} />
+                          <SegmentBtn key={o} label={opt(o)} active={form.pets === o} onClick={() => set("pets", o)} />
                         ))}
                       </div>
                     </Field>
@@ -322,20 +333,20 @@ export default function FindAPlaceClient() {
                       border: "1.5px solid #E2E5EC", display: "flex", flexDirection: "column", gap: 10,
                     }}>
                       <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: brand.navy }}>
-                        What kind of pet? <span style={{ fontWeight: 400, color: "#8B92A5" }}>(pick all that apply)</span>
+                        {f.petKind} <span style={{ fontWeight: 400, color: "#8B92A5" }}>{f.pickAll}</span>
                       </p>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         {PET_TYPES.map(p => (
-                          <Pill key={p} label={p} active={form.petTypes.includes(p)} onClick={() => toggleArr("petTypes", p)} />
+                          <Pill key={p} label={opt(p)} active={form.petTypes.includes(p)} onClick={() => toggleArr("petTypes", p)} />
                         ))}
                       </div>
                     </div>
                   )}
 
-                  <Field label="Must-haves" hint="(pick all that apply)">
+                  <Field label={f.mustHaves} hint={f.pickAll}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                       {MUST_HAVES.map(m => (
-                        <Pill key={m} label={m} active={form.mustHaves.includes(m)} onClick={() => toggleArr("mustHaves", m)} />
+                        <Pill key={m} label={opt(m)} active={form.mustHaves.includes(m)} onClick={() => toggleArr("mustHaves", m)} />
                       ))}
                     </div>
                   </Field>
@@ -344,10 +355,10 @@ export default function FindAPlaceClient() {
                 <Divider />
 
                 {/* ANYTHING ELSE */}
-                <Section title="Anything else?" icon="💬">
-                  <Field label="Additional notes" hint="(optional)">
+                <Section title={f.anythingElse} icon="💬">
+                  <Field label={f.notes} hint={f.optional}>
                     <textarea
-                      placeholder="e.g. I need a quiet building, close to a metro station, ground floor preferred…"
+                      placeholder={f.notesPh}
                       value={form.notes}
                       onChange={e => set("notes", e.target.value)}
                       onFocus={() => setFocused("notes")} onBlur={() => setFocused(null)}
@@ -364,22 +375,22 @@ export default function FindAPlaceClient() {
                 <Divider />
 
                 {/* CONTACT */}
-                <Section title="Your info" icon="👤">
+                <Section title={f.yourInfo} icon="👤">
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     <input
-                      type="text" placeholder="Full name *"
+                      type="text" placeholder={f.namePh}
                       value={form.name} onChange={e => set("name", e.target.value)}
                       onFocus={() => setFocused("name")} onBlur={() => setFocused(null)}
                       style={{ ...inputStyle, borderColor: focused === "name" ? brand.navy : "#E2E5EC" }}
                     />
                     <input
-                      type="email" placeholder="Email address *"
+                      type="email" placeholder={f.emailPh}
                       value={form.email} onChange={e => set("email", e.target.value)}
                       onFocus={() => setFocused("email")} onBlur={() => setFocused(null)}
                       style={{ ...inputStyle, borderColor: focused === "email" ? brand.navy : "#E2E5EC" }}
                     />
                     <input
-                      type="tel" placeholder="Phone (optional)"
+                      type="tel" placeholder={f.phonePh}
                       value={form.phone} onChange={e => set("phone", e.target.value)}
                       onFocus={() => setFocused("phone")} onBlur={() => setFocused(null)}
                       style={{ ...inputStyle, borderColor: focused === "phone" ? brand.navy : "#E2E5EC" }}
@@ -403,7 +414,7 @@ export default function FindAPlaceClient() {
                       boxShadow: canSubmit && !submitting ? "0 6px 24px rgba(10,31,92,0.25)" : "none",
                     }}
                   >
-                    {submitting ? "Sending…" : "Find My Place →"}
+                    {submitting ? f.sending : f.submit}
                   </button>
                   {error && (
                     <p style={{
@@ -416,7 +427,7 @@ export default function FindAPlaceClient() {
                   )}
                   {!error && (!form.name || !form.email || !form.city) && (
                     <p style={{ textAlign: "center", fontSize: 12, color: "#8B92A5", marginTop: 10 }}>
-                      City, name and email are required
+                      {f.required}
                     </p>
                   )}
                 </div>
@@ -449,6 +460,8 @@ function Divider() {
 }
 
 function SuccessState({ name }) {
+  const f = useT().fap;
+  const lp = useLocalePath();
   const first = name.split(" ")[0];
   return (
     <div style={{
@@ -462,18 +475,18 @@ function SuccessState({ name }) {
       }}>✓</div>
       <div>
         <h2 style={{ fontSize: 28, fontWeight: 800, color: brand.navy, margin: "0 0 12px" }}>
-          You're on the list, {first}!
+          {f.doneTitle(first)}
         </h2>
         <p style={{ fontSize: 16, color: "#5A6278", lineHeight: 1.6, margin: 0 }}>
-          A RentBolt agent will reach out with matching units — keep an eye on your inbox.
+          {f.doneText}
         </p>
       </div>
-      <a href="/" style={{
+      <a href={lp("/")} style={{
         padding: "14px 32px", borderRadius: 12, fontSize: 15, fontWeight: 700,
         background: brand.gold, color: brand.navy, textDecoration: "none",
         boxShadow: "0 4px 16px rgba(201,168,76,0.3)",
       }}>
-        Browse listings →
+        {f.browse}
       </a>
     </div>
   );
