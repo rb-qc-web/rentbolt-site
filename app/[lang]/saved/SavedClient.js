@@ -8,6 +8,8 @@ import FavouriteButton from "@/app/components/FavouriteButton";
 import { getBuildingPhoto } from "@/lib/cityPhotos";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
 import { submitLead } from "@/lib/submitLead";
+import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
+import { money, errorText } from "@/lib/i18n/format";
 
 export default function SavedClient({ buildings }) {
   const { ids, ready, clear } = useFavourites();
@@ -18,6 +20,10 @@ export default function SavedClient({ buildings }) {
   const [flexible, setFlexible] = useState(false);
   const [note, setNote] = useState("");
   const [state, setState] = useState({ status: "idle", msg: "" });
+  const lang = useLang();
+  const t = useT();
+  const v = t.saved;
+  const lp = useLocalePath();
 
   const saved = useMemo(
     () => ids.map(id => buildings.find(b => b.id === id)).filter(Boolean),
@@ -29,6 +35,7 @@ export default function SavedClient({ buildings }) {
     setState({ status: "sending", msg: "" });
     try {
       await submitLead({
+        lang,
         name,
         email,
         phone,
@@ -40,9 +47,9 @@ export default function SavedClient({ buildings }) {
           neighbourhood: b.neighbourhood, price: b.startingPrice,
         })),
       }, "/api/save-list");
-      setState({ status: "done", msg: "Sent. An advisor will be in touch shortly." });
+      setState({ status: "done", msg: v.done });
     } catch (err) {
-      setState({ status: "error", msg: err.message });
+      setState({ status: "error", msg: errorText(t, err.message) });
     }
   }
 
@@ -57,35 +64,35 @@ export default function SavedClient({ buildings }) {
       <div className="sv-inner">
         <header className="sv-head">
           <div>
-            <h1>Saved homes</h1>
-            <p>{saved.length === 0 ? "Nothing saved yet." : `${saved.length} ${saved.length === 1 ? "home" : "homes"} on your list.`}</p>
+            <h1>{v.title}</h1>
+            <p>{saved.length === 0 ? v.none : v.count(saved.length)}</p>
           </div>
           {saved.length > 0 && (
-            <button className="sv-clear" onClick={clear}>Clear list</button>
+            <button className="sv-clear" onClick={clear}>{v.clear}</button>
           )}
         </header>
 
         {saved.length === 0 ? (
           <div className="sv-empty">
-            <p>Tap the heart on any listing to add it here.</p>
-            <a href="/search" className="sv-btn">Browse homes</a>
+            <p>{v.emptyText}</p>
+            <a href={lp("/search")} className="sv-btn">{v.browse}</a>
           </div>
         ) : (
           <>
             <div className="sv-grid">
               {saved.map(b => (
-                <a key={b.id} href={`/buildings/${b.slug}`} className="sv-card">
+                <a key={b.id} href={lp(`/buildings/${b.slug}`)} className="sv-card">
                   <div className="sv-photo">
                     <img src={b.photo || getBuildingPhoto(b)} alt="" />
                     <FavouriteButton id={b.id} className="sv-card-fav" />
                   </div>
                   <div className="sv-body">
-                    <div className="sv-loc">{b.city}{b.neighbourhood ? ` · ${b.neighbourhood}` : ""}</div>
+                    <div className="sv-loc">{t.cities[b.city] || b.city}{b.neighbourhood ? ` · ${b.neighbourhood}` : ""}</div>
                     <h3>{b.publicName}</h3>
                     {b.startingPrice > 0 ? (
-                      <div className="sv-price">From ${Number(b.startingPrice).toLocaleString()}<small>/mo</small></div>
+                      <div className="sv-price">{t.units.from} {money(lang, b.startingPrice)}<small>{t.units.perMonth}</small></div>
                     ) : (
-                      <div className="sv-price sv-price-none">Contact us for pricing</div>
+                      <div className="sv-price sv-price-none">{t.units.contactForPricing}</div>
                     )}
                   </div>
                 </a>
@@ -93,8 +100,8 @@ export default function SavedClient({ buildings }) {
             </div>
 
             <section className="sv-capture">
-              <h2>Want help with these?</h2>
-              <p>Send us your list and a local advisor will check availability, answer questions and arrange visits — at no cost to you.</p>
+              <h2>{v.helpTitle}</h2>
+              <p>{v.helpText}</p>
 
               {state.status === "done" ? (
                 <div className="sv-done">{state.msg}</div>
@@ -102,23 +109,23 @@ export default function SavedClient({ buildings }) {
                 <form onSubmit={submit} className="sv-form">
                   <div className="sv-row">
                     <label className="sv-field">
-                      <span>Full name</span>
+                      <span>{t.form.fullName}</span>
                       <input
-                        type="text" required placeholder="First and last name"
+                        type="text" required placeholder={v.namePh}
                         value={name} onChange={e => setName(e.target.value)}
                       />
                     </label>
                     <label className="sv-field">
-                      <span>Email</span>
+                      <span>{t.form.email}</span>
                       <input
-                        type="email" required placeholder="you@email.com"
+                        type="email" required placeholder={v.emailPh}
                         value={email} onChange={e => setEmail(e.target.value)}
                       />
                     </label>
                     <label className="sv-field">
-                      <span>Phone <em>(optional)</em></span>
+                      <span>{t.form.phone} <em>({t.form.optional})</em></span>
                       <input
-                        type="tel" placeholder="(514) 555-0123"
+                        type="tel" placeholder={v.phonePh}
                         value={phone} onChange={e => setPhone(e.target.value)}
                       />
                     </label>
@@ -126,7 +133,7 @@ export default function SavedClient({ buildings }) {
 
                   <div className="sv-row">
                     <label className="sv-field sv-field-date">
-                      <span>Desired move-in date</span>
+                      <span>{v.moveIn}</span>
                       <input
                         type="date" value={moveIn} disabled={flexible}
                         onChange={e => setMoveIn(e.target.value)}
@@ -139,21 +146,21 @@ export default function SavedClient({ buildings }) {
                       aria-pressed={flexible}
                     >
                       <span className="sv-flex-dot" aria-hidden="true" />
-                      I&apos;m flexible
+                      {v.flexible}
                     </button>
                   </div>
 
                   <label className="sv-field">
-                    <span>Anything we should know? <em>(optional)</em></span>
+                    <span>{v.anything} <em>({t.form.optional})</em></span>
                     <textarea
-                      rows={2} placeholder="e.g. I need parking and a quiet building"
+                      rows={2} placeholder={v.anythingPh}
                       value={note} onChange={e => setNote(e.target.value)}
                     />
                   </label>
 
                   <div className="sv-actions">
                     <button type="submit" disabled={state.status === "sending"}>
-                      {state.status === "sending" ? "Sending…" : "Send my list"}
+                      {state.status === "sending" ? v.sending : v.send}
                     </button>
                     {state.status === "error" && <div className="sv-err">{state.msg}</div>}
                   </div>

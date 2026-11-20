@@ -12,6 +12,9 @@ import { canonLabel, canonKey, listHas } from "@/lib/labels";
 import { CITY_NAMES, cityLabel } from "@/lib/cityContent";
 import { SiteHeader } from "@/app/components/SiteChrome";
 import { priceForBed, effectivePrice } from "@/lib/unitTypes";
+import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
+import { money, bedsShort, tagLabel } from "@/lib/i18n/format";
+import { labelText } from "@/lib/i18n/labels";
 
 function Bolt() {
   return (
@@ -27,6 +30,9 @@ function Bolt() {
   );
 }
 
+// "All cities" and "All neighbourhoods" are INTERNAL values for "no filter" —
+// they are what the state holds and what the logic below compares against.
+// They are never shown: every place that displays them reads the dictionary.
 const CITY_FILTERS = ["All cities", ...CITY_NAMES];
 // Filters live in the URL so a refresh, a back button or a shared link all
 // restore the same search. replaceState rather than push: changing a filter is
@@ -48,13 +54,16 @@ function readLastCity() {
   try { return localStorage.getItem(LAST_CITY_KEY) || ""; } catch { return ""; }
 }
 
-const BED_FILTERS = [
-  { label: "Any", val: -1 },
-  { label: "Studio", val: 0 },
-  { label: "1 BR", val: 1 },
-  { label: "2 BR", val: 2 },
-  { label: "3+ BR", val: 3 },
-];
+const BED_FILTERS = [-1, 0, 1, 2, 3];
+
+/** The chip label for a bed filter value, in the current language. */
+function bedLabel(t, val) {
+  const b = t.search.beds;
+  if (val === -1) return b.any;
+  if (val === 0) return b.studio;
+  if (val === 3) return b.threePlus;
+  return b.n(val);
+}
 
 // Default map center: roughly between Montreal and Toronto
 const DEFAULT_CENTER = [45.4, -75.6];
@@ -70,10 +79,6 @@ const CITY_CENTERS = {
   "Kitchener-Waterloo": [43.4643, -80.5204],
 };
 
-function formatBeds(beds) {
-  if (!beds || beds.length === 0) return "Mixed unit types";
-  return beds.map(b => b === 0 ? "Studio" : `${b}BR`).join(" · ");
-}
 
 
 // Everything below reads the per-board pill lists FIRST and treats the
@@ -154,6 +159,8 @@ function Caret() {
 /** Dropdown with a checkbox list. Filters live as you tick — no Apply step,
  *  since the result count is visible behind the menu anyway. */
 function CheckMenu({ label, icon, options, picks, setPicks, open, onToggle }) {
+  const lang = useLang();
+  const t = useT();
   const toggle = name =>
     setPicks(p => (p.includes(name) ? p.filter(x => x !== name) : [...p, name]));
   return (
@@ -170,13 +177,16 @@ function CheckMenu({ label, icon, options, picks, setPicks, open, onToggle }) {
               <label key={o.name} className="rb-sdd-item">
                 <input type="checkbox" checked={picks.includes(o.name)} onChange={() => toggle(o.name)} />
                 <span className="rb-sdd-box" aria-hidden="true" />
-                {o.name}
+                {/* o.name stays the English canonical label — it is the value
+                    matched against the boards and stored in the URL. Only the
+                    text shown is translated. */}
+                {labelText(lang, o.name)}
               </label>
             ))}
           </div>
           {picks.length > 0 && (
             <div className="rb-sdd-foot">
-              <button onClick={() => setPicks([])}>Clear</button>
+              <button onClick={() => setPicks([])}>{t.search.clear}</button>
             </div>
           )}
         </div>
@@ -187,6 +197,12 @@ function CheckMenu({ label, icon, options, picks, setPicks, open, onToggle }) {
 
 export default function SearchClient({ buildings, totalCount }) {
   const searchParams = useSearchParams();
+  const lang = useLang();
+  const t = useT();
+  const s = t.search;
+  const lp = useLocalePath();
+  const cityText = (c) => t.cities[c] || cityLabel(c);
+  const bedsText = (beds) => bedsShort(t, beds) || s.mixedUnits;
   // A link's ?city= wins; otherwise reopen on whatever city was last used,
   // because people work one market at a time and resetting to All cities on
   // every refresh threw that away.
@@ -638,10 +654,10 @@ export default function SearchClient({ buildings, totalCount }) {
                 className="rb-scity"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                aria-label="Filter by city"
+                aria-label={s.cityAria}
               >
                 {CITY_FILTERS.map(c => (
-                  <option key={c} value={c}>{c === "All cities" ? c : cityLabel(c)}</option>
+                  <option key={c} value={c}>{c === "All cities" ? t.cities.all : cityText(c)}</option>
                 ))}
               </select>
               <svg className="rb-scity-caret" width="14" height="14" viewBox="0 0 24 24"
@@ -656,9 +672,9 @@ export default function SearchClient({ buildings, totalCount }) {
                   className="rb-scity rb-shood"
                   value={hood}
                   onChange={(e) => setHood(e.target.value)}
-                  aria-label="Filter by neighbourhood"
+                  aria-label={s.hoodAria}
                 >
-                  <option value="All neighbourhoods">All neighbourhoods</option>
+                  <option value="All neighbourhoods">{s.allHoods}</option>
                   {hoodOptions.map(o => (
                     <option key={o.name} value={o.name}>{o.name} ({o.count})</option>
                   ))}
@@ -671,13 +687,13 @@ export default function SearchClient({ buildings, totalCount }) {
             )}
 
             <div className="rb-sbed-group">
-              {BED_FILTERS.map(b => (
+              {BED_FILTERS.map(val => (
                 <button
-                  key={b.val}
-                  className={`rb-sbed${bed === b.val ? " active" : ""}`}
-                  onClick={() => setBed(b.val)}
+                  key={val}
+                  className={`rb-sbed${bed === val ? " active" : ""}`}
+                  onClick={() => setBed(val)}
                 >
-                  {b.label}
+                  {bedLabel(t, val)}
                 </button>
               ))}
             </div>
@@ -707,19 +723,19 @@ export default function SearchClient({ buildings, totalCount }) {
                    strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 6h16M7 12h10M10 18h4" />
               </svg>
-              Filters
+              {s.filters}
               {extraCount > 0 && <span className="rb-smore-count">{extraCount}</span>}
             </button>
 
             <input
               type="text"
               className="rb-ssearch"
-              placeholder="Search by name, area or address..."
+              placeholder={s.placeholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
             {(city !== "All cities" || bed !== -1 || search || hood !== "All neighbourhoods" || extraCount > 0) && (
-              <button className="rb-sreset" onClick={resetFilters}>Reset</button>
+              <button className="rb-sreset" onClick={resetFilters}>{s.reset}</button>
             )}
           </div>
 
@@ -734,20 +750,20 @@ export default function SearchClient({ buildings, totalCount }) {
                   >
                     <span className="rb-sdd-emoji" aria-hidden="true">💰</span>
                     {priceTouched
-                      ? `$${price[0].toLocaleString()} – $${price[1].toLocaleString()}`
-                      : "Budget"}
+                      ? `${money(lang, price[0])} – ${money(lang, price[1])}`
+                      : s.budget}
                     <Caret />
                   </button>
                   {openMenu === "budget" && (
                     <div className="rb-sdd-menu rb-sdd-menu-budget">
                       <div className="rb-sbudget-fields">
                         <div>
-                          <span>Min</span>
-                          <strong>${price[0].toLocaleString()}</strong>
+                          <span>{s.min}</span>
+                          <strong>{money(lang, price[0])}</strong>
                         </div>
                         <div>
-                          <span>Max</span>
-                          <strong>${price[1].toLocaleString()}{price[1] >= priceBounds.hi && "+"}</strong>
+                          <span>{s.max}</span>
+                          <strong>{money(lang, price[1])}{price[1] >= priceBounds.hi && "+"}</strong>
                         </div>
                       </div>
 
@@ -760,17 +776,17 @@ export default function SearchClient({ buildings, totalCount }) {
                           right: `${100 - ((price[1] - priceBounds.lo) / (priceBounds.hi - priceBounds.lo)) * 100}%`,
                         }} />
                         <input type="range" min={priceBounds.lo} max={priceBounds.hi} step={50}
-                          value={price[0]} aria-label="Minimum monthly budget"
+                          value={price[0]} aria-label={s.minAria}
                           onChange={e => setPriceRange([Math.min(Number(e.target.value), price[1] - 50), price[1]])} />
                         <input type="range" min={priceBounds.lo} max={priceBounds.hi} step={50}
-                          value={price[1]} aria-label="Maximum monthly budget"
+                          value={price[1]} aria-label={s.maxAria}
                           onChange={e => setPriceRange([price[0], Math.max(Number(e.target.value), price[0] + 50)])} />
                       </div>
 
                       <div className="rb-sdd-foot">
-                        <span>${priceBounds.lo.toLocaleString()}</span>
-                        {priceTouched && <button onClick={() => setPriceRange(null)}>Clear</button>}
-                        <span>${priceBounds.hi.toLocaleString()}+</span>
+                        <span>{money(lang, priceBounds.lo)}</span>
+                        {priceTouched && <button onClick={() => setPriceRange(null)}>{s.clear}</button>}
+                        <span>{money(lang, priceBounds.hi)}+</span>
                       </div>
                     </div>
                   )}
@@ -779,7 +795,7 @@ export default function SearchClient({ buildings, totalCount }) {
 
               {inclusionOptions.length > 0 && (
                 <CheckMenu
-                  label="Inclusions"
+                  label={s.inclusions}
                   icon="✅"
                   options={inclusionOptions}
                   picks={inclusionPicks}
@@ -791,7 +807,7 @@ export default function SearchClient({ buildings, totalCount }) {
 
               {amenityOptions.length > 0 && (
                 <CheckMenu
-                  label="Amenities"
+                  label={s.amenities}
                   icon="🏢"
                   options={amenityOptions}
                   picks={amenityPicks}
@@ -808,7 +824,7 @@ export default function SearchClient({ buildings, totalCount }) {
                   onClick={() => setParkingOnly(v => !v)}
                 >
                   <span className="rb-sdd-emoji" aria-hidden="true">🅿️</span>
-                  Parking
+                  {s.parking}
                 </button>
               )}
 
@@ -819,14 +835,14 @@ export default function SearchClient({ buildings, totalCount }) {
                   onClick={() => setPetsOnly(v => !v)}
                 >
                   <span className="rb-sdd-emoji" aria-hidden="true">🐾</span>
-                  Pet friendly
+                  {s.petFriendly}
                 </button>
               )}
 
               {!priceBounds && inclusionOptions.length === 0 &&
                amenityOptions.length === 0 &&
                parkingCount === 0 && petCount === 0 && (
-                <p className="rb-spanel-empty">No extra filters available for this city yet.</p>
+                <p className="rb-spanel-empty">{s.noExtra}</p>
               )}
             </div>
           )}
@@ -841,21 +857,21 @@ export default function SearchClient({ buildings, totalCount }) {
               easy to miss and the saved list never gets used. */}
           {filtered.length > 0 && (
             <div className="rb-shint">
-              Save the places you like with the
+              {s.hintBefore}
               <span className="rb-shint-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
                      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.5 5.5 0 0 0 0-7.8z" />
                 </svg>
               </span>
-              icon — we&apos;ll help you with your shortlist.
+              {s.hintAfter}
             </div>
           )}
           {filtered.length === 0 ? (
             <div className="rb-sempty">
-              <h3>No buildings match these filters</h3>
-              <p>Try removing some filters or selecting a different city.</p>
-              <button className="rb-sempty-btn" onClick={resetFilters}>Clear all filters</button>
+              <h3>{s.emptyTitle}</h3>
+              <p>{s.emptyText}</p>
+              <button className="rb-sempty-btn" onClick={resetFilters}>{s.clearAll}</button>
             </div>
           ) : (
             <div className="rb-slist-items">
@@ -863,11 +879,11 @@ export default function SearchClient({ buildings, totalCount }) {
                 <a
                   key={b.id}
                   id={`card-${b.id}`}
-                  href={`/buildings/${b.slug}`}
+                  href={lp(`/buildings/${b.slug}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`rb-scard${activeId === b.id ? " active" : ""}`}
-                  onClick={(e) => { e.preventDefault(); handleCardClick(b); window.open(`/buildings/${b.slug}`, "_blank"); }}
+                  onClick={(e) => { e.preventDefault(); handleCardClick(b); window.open(lp(`/buildings/${b.slug}`), "_blank"); }}
                   onMouseEnter={() => setHoverId(b.id)}
                   onMouseLeave={() => setHoverId(null)}
                 >
@@ -875,18 +891,18 @@ export default function SearchClient({ buildings, totalCount }) {
                   <div className="rb-scard-photo">
                     <img src={getBuildingPhoto(b)} alt={b.name}
                       onError={(e) => { e.currentTarget.src = "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=600&fit=crop&q=80"; }} />
-                    {b.tag && <div className="rb-scard-tag rb-scard-tag-photo">{b.tag}</div>}
+                    {b.tag && <div className="rb-scard-tag rb-scard-tag-photo">{tagLabel(t, b.tag)}</div>}
                     <FavouriteButton id={b.id} />
                   </div>
                   <div className="rb-scard-body">
                     <div className="rb-scard-meta">
-                      <div className="rb-scard-city">{b.city}{b.neighbourhood ? ` · ${b.neighbourhood}` : ""}</div>
+                      <div className="rb-scard-city">{cityText(b.city)}{b.neighbourhood ? ` · ${b.neighbourhood}` : ""}</div>
   
                     </div>
                     <h3 className="rb-scard-name">{b.publicName || b.name}</h3>
                     <div className="rb-scard-specs">
-                      <span>{formatBeds(b.bedrooms)}</span>
-                      {b.isFurnished && <span>Furnished</span>}
+                      <span>{bedsText(b.bedrooms)}</span>
+                      {b.isFurnished && <span>{t.units.furnished}</span>}
                     </div>
                   {(() => {
                     // With a bed filter on, show THAT unit's price. Otherwise a
@@ -895,12 +911,11 @@ export default function SearchClient({ buildings, totalCount }) {
                     const bedPrice = priceForBed(b, bed);
                     const shown = bedPrice ?? b.startingPrice;
                     if (!(shown > 0)) {
-                      return <div className="rb-scard-price rb-scard-price-none">Contact us for pricing</div>;
+                      return <div className="rb-scard-price rb-scard-price-none">{t.units.contactForPricing}</div>;
                     }
-                    const prefix = bedPrice ? `${BED_FILTERS.find(f => f.val === bed)?.label} from` : "from";
                     return (
                       <div className="rb-scard-price">
-                        {prefix} ${Number(shown).toLocaleString()}/mo
+                        {s.priceFrom(money(lang, shown), bedPrice ? bedLabel(t, bed) : null)}
                       </div>
                     );
                   })()}
@@ -913,12 +928,11 @@ export default function SearchClient({ buildings, totalCount }) {
           {/* End-of-list CTA. A visitor who reaches the bottom has not found
               what they want — catch them here rather than losing them. */}
           <div className="rb-scta">
-            <h3>Didn&apos;t find what you were looking for?</h3>
+            <h3>{s.ctaTitle}</h3>
             <p>
-              We have more options than we list publicly. Tell us what you need and
-              a RentBolt agent will find it for you.
+              {s.ctaText}
             </p>
-            <a href="/find-a-place" className="rb-scta-btn">Tell us what you&apos;re looking for →</a>
+            <a href={lp("/find-a-place")} className="rb-scta-btn">{s.ctaBtn}</a>
           </div>
         </div>
 
@@ -930,7 +944,7 @@ export default function SearchClient({ buildings, totalCount }) {
           {!mapLoaded && (
             <div className="rb-smap-loading">
               <div className="rb-spinner" />
-              <p>Loading map...</p>
+              <p>{s.loadingMap}</p>
             </div>
           )}
           {/* Map popup card */}
@@ -968,21 +982,21 @@ export default function SearchClient({ buildings, totalCount }) {
                 }} onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <div style={{ padding: "12px 14px 14px" }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#8B92A5", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>
-                    {b.city}{b.neighbourhood ? ` · ${b.neighbourhood}` : ""}
-                    {b.tag && <span style={{ marginLeft: 6, color: "#C9A84C" }}>{b.tag}</span>}
+                    {cityText(b.city)}{b.neighbourhood ? ` · ${b.neighbourhood}` : ""}
+                    {b.tag && <span style={{ marginLeft: 6, color: "#C9A84C" }}>{tagLabel(t, b.tag)}</span>}
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 800, color: "#0A1F5C", lineHeight: 1.3, marginBottom: 6, paddingRight: 20 }}>
                     {b.publicName || b.name}
                   </div>
                   <div style={{ fontSize: 12, color: "#5A6278", marginBottom: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <span>{formatBeds(b.bedrooms)}</span>
+                    <span>{bedsText(b.bedrooms)}</span>
                     
                   </div>
-                  <a href={`/buildings/${b.slug}`} style={{
+                  <a href={lp(`/buildings/${b.slug}`)} style={{
                     display: "block", textAlign: "center", padding: "8px 12px",
                     background: "#0A1F5C", color: "#fff", borderRadius: 8,
                     fontSize: 13, fontWeight: 700, textDecoration: "none",
-                  }}>View building →</a>
+                  }}>{s.viewBuilding}</a>
                 </div>
               </div>
             );
@@ -1004,7 +1018,7 @@ export default function SearchClient({ buildings, totalCount }) {
                    strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M9 20l-5.4 2.7A1 1 0 0 1 2 21.8V5.6a1 1 0 0 1 .6-.9L9 1.5m0 18.5 6-3m-6 3V1.5m6 15.5 5.4 2.7a1 1 0 0 0 1.6-.9V2.6a1 1 0 0 0-.6-.9L15 -1m0 18V1.5m0 0L9 4.5" />
               </svg>
-              Map
+              {s.map}
             </>
           ) : (
             <>
@@ -1012,7 +1026,7 @@ export default function SearchClient({ buildings, totalCount }) {
                    strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
               </svg>
-              List
+              {s.list}
             </>
           )}
         </button>

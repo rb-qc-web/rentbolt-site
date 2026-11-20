@@ -6,6 +6,8 @@ import { getBuildingPhoto, CITY_PHOTOS as CITY_PHOTO_MAP } from "@/lib/cityPhoto
 import FindAPlaceModal from "@/components/FindAPlaceModal";
 import { CITY_NAMES, CITY_PAGES } from "@/lib/cityContent";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
+import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
+import { num, money, bedsLong, tagLabel } from "@/lib/i18n/format";
 
 function Bolt() {
   return (
@@ -39,31 +41,27 @@ function StepIcon({ name }) {
   );
 }
 
-const STEPS = [
-  { icon: "search", detail: "Unlike a traditional listing platform, RentBolt visits and onboards every property in person. Every listing is vetted and verified before you see it.", title: "Find your fit", desc: "Search by city through thousands of partner apartments for what matters most to you." },
-  { icon: "eye", detail: "Local rental experts join RentBolt to help you find your next place to call home. We personally vet, onboard and certify each advisor, so you have someone you can count on from start to finish.", title: "Visit", desc: "Get a tour from a real local expert who knows the market." },
-  { icon: "doc", detail: "Online applications, done better. Before submitting your file, we help you understand your chances of approval and strengthen your application for the property you want.", title: "Apply", desc: "Apply in minutes from anywhere. Quick background check, fast decision." },
-  { icon: "key", detail: "You’re all set! Your property manager takes it from here, but we’re still here if there’s anything we can help you with.", title: "Move in", desc: "Sign your lease, get your keys, settle into your new home." },
-];
+// Icons only. The words for each step live in the dictionaries (home.steps),
+// in the same order.
+const STEP_ICONS = ["search", "eye", "doc", "key"];
 
 // Every city card used to point at an unfiltered /search, so clicking
 // "Toronto" showed everything. They now land on that city's own page, which is
 // also what gives those pages internal links from the strongest page on the site.
 const CITY_SLUGS = Object.fromEntries(CITY_PAGES.map(c => [c.city, c.slug]));
 
-const CITY_FILTERS = ["All cities", ...CITY_NAMES];
+// "" means every city. The label for it comes from the dictionary.
+const CITY_FILTERS = ["", ...CITY_NAMES];
 
 // City photos now in lib/cityPhotos.js
 
-function formatBeds(beds) {
-  if (!beds || beds.length === 0) return "";
-  const types = beds.map(b => b === 0 ? "Studio" : `${b} Bed`);
-  return types.join(" · ");
-}
-
 export default function HomeClient({ buildings = [], cities = [] }) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeCity, setActiveCity] = useState("All cities");
+  const [activeCity, setActiveCity] = useState("");
+  const lang = useLang();
+  const t = useT();
+  const h = t.home;
+  const lp = useLocalePath();
   const [modalOpen, setModalOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [openStep, setOpenStep] = useState(null);
@@ -84,7 +82,7 @@ export default function HomeClient({ buildings = [], cities = [] }) {
     return () => { window.removeEventListener("scroll", onScroll); obs.disconnect(); };
   }, []);
 
-  const displayBuildings = activeCity === "All cities"
+  const displayBuildings = activeCity === ""
     ? buildings.slice(0, 12)
     : buildings.filter(b => b.city === activeCity).slice(0, 12);
 
@@ -102,34 +100,33 @@ export default function HomeClient({ buildings = [], cities = [] }) {
         <div className="rb-hero-container">
           <div className="rb-hero-badge">
             <span className="dot"></span>
-            9,000+ apartments across Canada
+            {h.badge}
           </div>
-          <h1>Find a place &amp;<br/><span className="accent">call it yours.</span></h1>
+          <h1>{h.h1a}<br/><span className="accent">{h.h1b}</span></h1>
           <p className="rb-hero-desc">
-            Thousands of apartments, rooms and homes for rent. Find what you&apos;re
-            looking for, with real human experts guiding you every step.
+            {h.heroDesc}
           </p>
 
           <form className="rb-search" onSubmit={(e) => {
             e.preventDefault();
             const city = e.target.city.value;
-            window.location.href = city ? `/search?city=${encodeURIComponent(city)}` : "/search";
+            window.location.href = city ? `${lp("/search")}?city=${encodeURIComponent(city)}` : lp("/search");
           }}>
             <div className="rb-search-field">
-              <label>City</label>
+              <label>{h.cityLabel}</label>
               <select name="city">
-                <option value="">All cities</option>
+                <option value="">{t.cities.all}</option>
 
                 {/* value is the data city, label is what people read */
-                 CITY_PAGES.map(c => <option key={c.slug} value={c.city}>{c.display}</option>)}
+                 CITY_PAGES.map(c => <option key={c.slug} value={c.city}>{t.cities[c.city] || c.display}</option>)}
               </select>
             </div>
-            <button className="rb-search-btn" type="submit">Start search</button>
+            <button className="rb-search-btn" type="submit">{h.startSearch}</button>
           </form>
           <p style={{marginTop: "16px", fontSize: "14px", color: "rgba(255,255,255,0.55)"}}>
-            Not sure where yet?{" "}
-            <a href="/find-a-place" style={{color: "rgba(255,255,255,0.85)", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: "3px"}}>
-              Tell us what you're looking for →
+            {h.notSure}{" "}
+            <a href={lp("/find-a-place")} style={{color: "rgba(255,255,255,0.85)", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: "3px"}}>
+              {h.tellUs}
             </a>
           </p>
 
@@ -148,20 +145,20 @@ export default function HomeClient({ buildings = [], cities = [] }) {
       <div className="rb-figures">
         <div className="rb-figures-inner">
           <div className="rb-figure">
-            <div className="num">9,000+</div>
-            <div className="label">Active listings</div>
+            <div className="num">{h.figures.listingsNum}</div>
+            <div className="label">{h.figures.listings}</div>
           </div>
           <div className="rb-figure">
             <div className="num">7</div>
-            <div className="label">Major cities</div>
+            <div className="label">{h.figures.cities}</div>
           </div>
           <div className="rb-figure">
             <div className="num">80+</div>
-            <div className="label">Leasing advisors</div>
+            <div className="label">{h.figures.advisors}</div>
           </div>
           <div className="rb-figure">
             <div className="num">4.8 ⭐</div>
-            <div className="label">Google reviews</div>
+            <div className="label">{h.figures.reviews}</div>
           </div>
         </div>
       </div>
@@ -174,20 +171,20 @@ export default function HomeClient({ buildings = [], cities = [] }) {
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            <span>Real local leasing advisors</span>
+            <span>{h.trust[0]}</span>
           </div>
           <div className="rb-tpoint">
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="m9 12.5 2 2 4-4"/>
             </svg>
-            <span>Professionally vetted listings</span>
+            <span>{h.trust[1]}</span>
           </div>
           <div className="rb-tpoint">
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>
               <path d="M8 13h8"/><path d="M8 17h5"/>
             </svg>
-            <span>From inquiry to moving day</span>
+            <span>{h.trust[2]}</span>
           </div>
         </div>
       </div>
@@ -196,11 +193,11 @@ export default function HomeClient({ buildings = [], cities = [] }) {
       <section className="rb-section rb-how rb-reveal" id="how">
         <div className="rb-container">
           <div className="rb-shead">
-            <span className="rb-tag">🏡 The RentBolt Way</span>
-            <h2>A better way to <span className="accent">rent.</span></h2>
+            <span className="rb-tag">{h.howTag}</span>
+            <h2>{h.howH2a} <span className="accent">{h.howH2b}</span></h2>
           </div>
           <div className="rb-steps">
-            {STEPS.map((step, i) => (
+            {h.steps.map((step, i) => (
               <button
                 key={i}
                 type="button"
@@ -209,14 +206,14 @@ export default function HomeClient({ buildings = [], cities = [] }) {
                 aria-expanded={openStep === i}
               >
                 <span className="rb-step-face">
-                  <span className="rb-step-icon"><StepIcon name={step.icon} /></span>
+                  <span className="rb-step-icon"><StepIcon name={STEP_ICONS[i]} /></span>
                   <h3>{step.title}</h3>
                   <p>{step.desc}</p>
-                  <span className="rb-step-more">Learn more <span aria-hidden="true">+</span></span>
+                  <span className="rb-step-more">{h.learnMore} <span aria-hidden="true">+</span></span>
                 </span>
                 <span className="rb-step-panel">
                   <span className="rb-step-detail">{step.detail}</span>
-                  <span className="rb-step-close" aria-hidden="true">Close &times;</span>
+                  <span className="rb-step-close" aria-hidden="true">{h.close} &times;</span>
                 </span>
               </button>
             ))}
@@ -228,19 +225,19 @@ export default function HomeClient({ buildings = [], cities = [] }) {
       <section className="rb-section rb-reveal" id="properties">
         <div className="rb-container">
           <div className="rb-shead">
-            <span className="rb-tag">🔥 Latest Properties</span>
-            <h2>Latest gems <span className="accent">for rent.</span></h2>
-            <p>Places that you can visit in the next 24 hours.</p>
+            <span className="rb-tag">{h.propsTag}</span>
+            <h2>{h.propsH2a} <span className="accent">{h.propsH2b}</span></h2>
+            <p>{h.propsSub}</p>
           </div>
 
           <div className="rb-pills">
             {CITY_FILTERS.map(c => (
               <button
-                key={c}
+                key={c || "all"}
                 className={`rb-pill${activeCity === c ? " active" : ""}`}
                 onClick={() => setActiveCity(c)}
               >
-                {c}
+                {c ? (t.cities[c] || c) : t.cities.all}
               </button>
             ))}
           </div>
@@ -248,16 +245,17 @@ export default function HomeClient({ buildings = [], cities = [] }) {
           <div className="rb-grid">
             {displayBuildings.length === 0 ? (
               <p style={{ color: "var(--text-mute)", gridColumn: "1 / -1", textAlign: "center", padding: "60px 0" }}>
-                Loading buildings...
+                {h.loading}
               </p>
             ) : (
               displayBuildings.map(b => {
                 const imgSrc = getBuildingPhoto(b) || 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&h=800&fit=crop&q=80';
-                const locDisplay = b.neighbourhood ? `${b.neighbourhood} · ${b.city}` : `${b.city}, ${b.region}`;
+                const cityName = t.cities[b.city] || b.city;
+                const locDisplay = b.neighbourhood ? `${b.neighbourhood} · ${cityName}` : `${cityName}, ${b.region}`;
                 return (
-                  <a key={b.id} href={`/buildings/${b.slug}`} className="rb-pcard" target="_blank" rel="noopener noreferrer">
+                  <a key={b.id} href={lp(`/buildings/${b.slug}`)} className="rb-pcard" target="_blank" rel="noopener noreferrer">
                     <div className="rb-pimg">
-                      {b.tag && <div className="rb-ptag">{b.tag}</div>}
+                      {b.tag && <div className="rb-ptag">{tagLabel(t, b.tag)}</div>}
                       <img
                         src={imgSrc}
                         alt={b.name}
@@ -268,12 +266,12 @@ export default function HomeClient({ buildings = [], cities = [] }) {
                       <div className="rb-ploc">{locDisplay}</div>
                       <h3>{b.publicName || b.name}</h3>
                       <div className="rb-pspecs">
-                        {b.bedrooms && b.bedrooms.length > 0 && <span>{formatBeds(b.bedrooms)}</span>}
-                        {b.isFurnished && <span>Furnished</span>}
+                        {b.bedrooms && b.bedrooms.length > 0 && <span>{bedsLong(t, b.bedrooms)}</span>}
+                        {b.isFurnished && <span>{t.units.furnished}</span>}
                       </div>
                       <div className="rb-pfoot">
                         <div className="rb-pprice">
-                          {b.startingPrice > 0 ? <>From ${Number(b.startingPrice).toLocaleString()}<small>/mo</small></> : <>Contact us for pricing</>}
+                          {b.startingPrice > 0 ? <>{t.units.from} {money(lang, b.startingPrice)}<small>{t.units.perMonth}</small></> : <>{t.units.contactForPricing}</>}
                         </div>
                         <div className="rb-parrow">→</div>
                       </div>
@@ -286,7 +284,7 @@ export default function HomeClient({ buildings = [], cities = [] }) {
 
           {buildings.length > 6 && (
             <div className="rb-view-all">
-              <a href="/search" className="rb-btn-out">View all {buildings.length.toLocaleString()}+ properties →</a>
+              <a href={lp("/search")} className="rb-btn-out">{h.viewAll(num(lang, buildings.length))}</a>
             </div>
           )}
         </div>
@@ -296,20 +294,20 @@ export default function HomeClient({ buildings = [], cities = [] }) {
       <section className="rb-section rb-cities rb-reveal" id="cities">
         <div className="rb-container">
           <div className="rb-shead center">
-            <span className="rb-tag">🇨🇦 Pick your market</span>
-            <h2>Browse by <span className="accent">city.</span></h2>
-            <p>Thousands of verified listings across major Canadian markets.</p>
+            <span className="rb-tag">{h.citiesTag}</span>
+            <h2>{h.citiesH2a} <span className="accent">{h.citiesH2b}</span></h2>
+            <p>{h.citiesSub}</p>
           </div>
           <div className="rb-cgrid">
             {/* Reads the display labels rather than the data values, so a card
                 cannot say "London" while every other surface says "London, ON".
                 Replaces a hardcoded Montreal special case. */}
             {CITY_PAGES.map(c => (
-              <a key={c.slug} href={`/apartments/${c.slug}`} className="rb-city">
-                <img src={CITY_PHOTO_MAP[c.city] || CITY_PHOTO_MAP["Montreal"]} alt={c.display} />
+              <a key={c.slug} href={lp(`/apartments/${c.slug}`)} className="rb-city">
+                <img src={CITY_PHOTO_MAP[c.city] || CITY_PHOTO_MAP["Montreal"]} alt={t.cities[c.city] || c.display} />
                 <div className="rb-ccontent">
-                  <h3>{c.display}</h3>
-                  <p>{cityCounts[c.city] || 0} apartment{cityCounts[c.city] === 1 ? "" : "s"}</p>
+                  <h3>{t.cities[c.city] || c.display}</h3>
+                  <p>{h.apartments(cityCounts[c.city] || 0)}</p>
                 </div>
               </a>
             ))}
@@ -322,23 +320,23 @@ export default function HomeClient({ buildings = [], cities = [] }) {
         <div className="rb-container">
           <div className="rb-linner">
             <div className="rb-lcontent">
-              <span className="rb-tag" style={{ background: "rgba(201,168,76,0.15)", color: "var(--gold-bright)" }}>⚡ For property owners</span>
-              <h2>Vacancies to fill?<br/>Lease them <span className="accent">faster.</span></h2>
-              <p>We partner with hundreds of quality property owners, managers, and developers like you to maximize occupancy and fill vacancies faster, and better. No upfront fees. We only get paid when you win.</p>
-              <a href="/landlords" className="rb-btn-pri">Discover the Bolt Way →</a>
+              <span className="rb-tag" style={{ background: "rgba(201,168,76,0.15)", color: "var(--gold-bright)" }}>{h.ownersTag}</span>
+              <h2>{h.ownersH2a}<br/>{h.ownersH2b} <span className="accent">{h.ownersH2c}</span></h2>
+              <p>{h.ownersP}</p>
+              <a href={lp("/landlords")} className="rb-btn-pri">{h.ownersCta}</a>
             </div>
             <div className="rb-lstats">
               <div className="rb-lcard">
-                <div className="num">40,000+</div>
-                <div className="label">Units under mandate</div>
+                <div className="num">{h.statUnitsNum}</div>
+                <div className="label">{h.statUnits}</div>
               </div>
               <div className="rb-lcard">
-                <div className="num">11 Days</div>
-                <div className="label">To find the first tenant on average</div>
+                <div className="num">{h.statDaysNum}</div>
+                <div className="label">{h.statDays}</div>
               </div>
               <div className="rb-lcard">
-                <div className="num">0$</div>
-                <div className="label">Upfront fees</div>
+                <div className="num">{h.statFeesNum}</div>
+                <div className="label">{h.statFees}</div>
               </div>
             </div>
           </div>

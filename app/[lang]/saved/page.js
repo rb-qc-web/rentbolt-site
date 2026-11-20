@@ -1,12 +1,15 @@
 import { fetchBuildings } from "@/lib/monday";
 import SavedClient from "./SavedClient";
+import { getDict } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Saved homes — RentBolt",
-  robots: { index: false, follow: false },
-};
+export function generateMetadata({ params }) {
+  return {
+    title: { absolute: getDict(params.lang).saved.metaTitle },
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function SavedPage() {
   const buildings = await fetchBuildings();

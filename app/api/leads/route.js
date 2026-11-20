@@ -37,6 +37,10 @@ function buildRecord(kind, body) {
     name: str(body?.name, 120),
     email: str(body?.email, 160).toLowerCase(),
     phone: str(body?.phone, 40),
+    // The language of the page the form was submitted from, so whoever picks
+    // the lead up knows which language to reply in. Whitelisted like every
+    // other field: anything that is not a language we serve becomes "en".
+    lang: ["en", "fr", "es"].includes(body?.lang) ? body.lang : "en",
   };
 
   if (kind === "tenant") {

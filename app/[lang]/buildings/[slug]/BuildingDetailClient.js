@@ -9,6 +9,9 @@ import { getBuildingPhoto } from "@/lib/cityPhotos";
 import FindAPlaceModal from "@/components/FindAPlaceModal";
 import { submitLead } from "@/lib/submitLead";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
+import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
+import { money, bedsLong, tagLabel, unitTypeText, errorText } from "@/lib/i18n/format";
+import { labelText } from "@/lib/i18n/labels";
 
 function Bolt() {
   return (
@@ -22,11 +25,6 @@ function Bolt() {
       </defs>
     </svg>
   );
-}
-
-function formatBedsLong(beds) {
-  if (!beds || beds.length === 0) return null;
-  return beds.map(b => b === 0 ? "Studios" : b === 4 ? "4+ Bedrooms" : `${b} Bedroom${b > 1 ? "s" : ""}`).join(" · ");
 }
 
 // Emoji maps for rich pill display
@@ -85,6 +83,8 @@ function getIcon(name, map) {
 }
 
 function PhotoLightbox({ photos, index, onIndexChange, onClose, alt }) {
+  const t = useT();
+  const l = t.listing;
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
@@ -104,22 +104,22 @@ function PhotoLightbox({ photos, index, onIndexChange, onClose, alt }) {
 
   return (
     <div className="bd-lightbox" onClick={onClose}>
-      <button className="bd-lightbox-close" onClick={onClose} aria-label="Close">✕</button>
+      <button className="bd-lightbox-close" onClick={onClose} aria-label={l.close}>✕</button>
       <span className="bd-lightbox-count">{index + 1} / {photos.length}</span>
 
       {photos.length > 1 && (
-        <button className="bd-lightbox-nav bd-lightbox-prev" onClick={goPrev} aria-label="Previous photo">‹</button>
+        <button className="bd-lightbox-nav bd-lightbox-prev" onClick={goPrev} aria-label={l.prevPhoto}>‹</button>
       )}
 
       <img
         src={photos[index]}
-        alt={`${alt} photo ${index + 1}`}
+        alt={`${alt} ${l.photoN(index + 1)}`}
         className="bd-lightbox-img"
         onClick={(e) => e.stopPropagation()}
       />
 
       {photos.length > 1 && (
-        <button className="bd-lightbox-nav bd-lightbox-next" onClick={goNext} aria-label="Next photo">›</button>
+        <button className="bd-lightbox-nav bd-lightbox-next" onClick={goNext} aria-label={l.nextPhoto}>›</button>
       )}
 
       {photos.length > 1 && (
@@ -140,6 +140,17 @@ function PhotoLightbox({ photos, index, onIndexChange, onClose, alt }) {
 }
 
 export default function BuildingDetailClient({ building }) {
+  const lang = useLang();
+  const t = useT();
+  const l = t.listing;
+  const lp = useLocalePath();
+  const cityName = t.cities[building.city] || building.city;
+  // Descriptions are written in English in Monday. On another language's page
+  // the English text is NOT shown: the rule is "the description or nothing".
+  // building.translations is filled by the translation pipeline when it runs.
+  const description = lang === "en"
+    ? building.description
+    : building.translations?.[lang]?.description;
   const [modalOpen, setModalOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
@@ -160,12 +171,12 @@ export default function BuildingDetailClient({ building }) {
   if (building.electricityIncl) inclusions.push("Electricity");
   if (building.internetIncl) inclusions.push("Internet");
 
-  const bedsLabel = formatBedsLong(building.bedrooms);
+  const bedsLabel = bedsLong(t, building.bedrooms);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name || !form.email) {
-      setError("Please provide your name and email.");
+      setError(t.errors.nameEmail);
       return;
     }
     setError("");
@@ -173,6 +184,8 @@ export default function BuildingDetailClient({ building }) {
     try {
       await submitLead({
         kind: "visit",
+        // So whoever picks the lead up knows which language to reply in.
+        lang,
         ...form,
         building: {
           id: building.id,
@@ -183,7 +196,7 @@ export default function BuildingDetailClient({ building }) {
       });
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      setError(errorText(t, err.message));
     } finally {
       setSubmitting(false);
     }
@@ -214,19 +227,19 @@ export default function BuildingDetailClient({ building }) {
       {/* HERO */}
       <section className="bd-hero">
         <div className="bd-hero-inner">
-          <a href="/search" className="bd-back">← Back to search</a>
+          <a href={lp("/search")} className="bd-back">{l.back}</a>
 
           <div className="bd-hero-content">
             <div className="bd-hero-left">
-              {building.tag && <div className="bd-hero-tag">{building.tag}</div>}
+              {building.tag && <div className="bd-hero-tag">{tagLabel(t, building.tag)}</div>}
               <h1 className="bd-hero-title">{building.publicName || building.name}</h1>
               {/* Exact civic address intentionally not shown — the h1 carries the
                   street name and the meta line below carries neighbourhood + city. */}
               <div className="bd-hero-meta">
-                <span>{building.city}, {building.region}</span>
+                <span>{cityName}, {building.region}</span>
                 {building.neighbourhood && <><span>·</span><span>{building.neighbourhood}</span></>}
                 {bedsLabel && <><span>·</span><span>{bedsLabel}</span></>}
-                {building.isFurnished && <><span>·</span><span>Furnished available</span></>}
+                {building.isFurnished && <><span>·</span><span>{l.furnishedAvail}</span></>}
               </div>
             </div>
 
@@ -236,19 +249,19 @@ export default function BuildingDetailClient({ building }) {
             <div className="bd-hero-right">
               {building.startingPrice > 0 ? (
                 <div className="bd-hero-price">
-                  <span className="bd-hero-price-label">From</span>
+                  <span className="bd-hero-price-label">{l.from}</span>
                   <span className="bd-hero-price-val">
-                    ${Number(building.startingPrice).toLocaleString()}
-                    <small>/mo</small>
+                    {money(lang, building.startingPrice)}
+                    <small>{t.units.perMonth}</small>
                   </span>
                 </div>
               ) : (
                 <div className="bd-hero-price">
-                  <span className="bd-hero-price-val bd-hero-price-none">Contact us for pricing</span>
+                  <span className="bd-hero-price-val bd-hero-price-none">{t.units.contactForPricing}</span>
                 </div>
               )}
               <FavouriteButton id={building.id} className="bd-hero-fav" />
-              <a href="#book" className="bd-hero-cta">Book a visit</a>
+              <a href="#book" className="bd-hero-cta">{l.bookVisit}</a>
             </div>
           </div>
         </div>
@@ -259,14 +272,14 @@ export default function BuildingDetailClient({ building }) {
       {hasRealGallery && (
         <div className="bd-mosaic-wrap">
           <div className={`bd-mosaic bd-mosaic-${Math.min(gallery.length, 5)}`}>
-            <button className="bd-mosaic-hero" onClick={() => openLightbox(0)} aria-label="View photo 1">
+            <button className="bd-mosaic-hero" onClick={() => openLightbox(0)} aria-label={l.viewPhoto(1)}>
               <img src={gallery[0]} alt={building.publicName || building.name} />
             </button>
 
             {gallery.length > 1 && (
               <div className="bd-mosaic-grid">
                 {gallery.slice(1, 5).map((url, i) => (
-                  <button key={i} className="bd-mosaic-cell" onClick={() => openLightbox(i + 1)} aria-label={`View photo ${i + 2}`}>
+                  <button key={i} className="bd-mosaic-cell" onClick={() => openLightbox(i + 1)} aria-label={l.viewPhoto(i + 2)}>
                     <img src={url} alt="" />
                   </button>
                 ))}
@@ -294,50 +307,50 @@ export default function BuildingDetailClient({ building }) {
             <div className="bd-facts">
               {building.neighbourhood && (
                 <div className="bd-fact">
-                  <div className="bd-fact-label">Neighbourhood</div>
+                  <div className="bd-fact-label">{l.neighbourhood}</div>
                   <div className="bd-fact-value">{building.neighbourhood}</div>
                 </div>
               )}
               <div className="bd-fact">
-                <div className="bd-fact-label">Status</div>
-                <div className="bd-fact-value bd-fact-status">{building.statusText === "Lease-Up" ? "Now leasing" : "Available"}</div>
+                <div className="bd-fact-label">{l.status}</div>
+                <div className="bd-fact-value bd-fact-status">{building.statusText === "Lease-Up" ? l.nowLeasing : l.available}</div>
               </div>
             </div>
 
             <div className="bd-verified">
               <Bolt />
               <div>
-                <strong>RentBolt Verified</strong>
-                <span>Our agents have personally visited this building and can arrange a tour.</span>
+                <strong>{l.verifiedTitle}</strong>
+                <span>{l.verifiedText}</span>
               </div>
             </div>
 
             {/* PRICING — compact grid */}
             {building.unitPrices?.filter(u => u.price).length > 0 && (
               <div className="bd-section">
-                <h2>💰 Pricing</h2>
+                <h2>{l.pricing}</h2>
                 <div className="bd-price-grid">
                   {building.unitPrices.filter(u => u.price).map((u, i) => (
                     <div key={i} className="bd-price-card">
-                      <div className="bd-price-card-type">{u.type}</div>
-                      <div className="bd-price-card-from">From</div>
-                      <div className="bd-price-card-val">${u.price.toLocaleString()}</div>
-                      <div className="bd-price-card-mo">/ month</div>
+                      <div className="bd-price-card-type">{unitTypeText(t, u.type)}</div>
+                      <div className="bd-price-card-from">{l.from}</div>
+                      <div className="bd-price-card-val">{money(lang, u.price)}</div>
+                      <div className="bd-price-card-mo">{l.perMonthLong}</div>
                     </div>
                   ))}
                 </div>
                 {building.unitPrices.some(u => !u.price) && (
-                  <p className="bd-price-note">Some unit types available — contact us for pricing</p>
+                  <p className="bd-price-note">{l.someUnits}</p>
                 )}
               </div>
             )}
 
             {/* DESCRIPTION */}
-            {building.description && building.description.trim() && (
+            {description && description.trim() && (
               <div className="bd-section">
-                <h2>📋 About this building</h2>
+                <h2>{l.about}</h2>
                 <div className="bd-prose">
-                  {building.description.split("\n").filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
+                  {description.split("\n").filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
                 </div>
               </div>
             )}
@@ -345,11 +358,11 @@ export default function BuildingDetailClient({ building }) {
             {/* AMENITIES — structured pills (Toronto) or legacy list */}
             {(building.amenitiesList?.length > 0 || building.amenities?.length > 0) && (
               <div className="bd-section">
-                <h2>🏢 Amenities</h2>
+                <h2>{l.amenities}</h2>
                 <div className="bd-pills">
                   {(building.amenitiesList?.length > 0 ? building.amenitiesList : building.amenities).map((a, i) => {
                     const icon = getIcon(a, AMENITY_ICONS);
-                    return <span key={i} className="bd-pill bd-pill-amenity">{icon && <span className="bd-pill-emoji">{icon}</span>}{a}</span>;
+                    return <span key={i} className="bd-pill bd-pill-amenity">{icon && <span className="bd-pill-emoji">{icon}</span>}{labelText(lang, a)}</span>;
                   })}
                 </div>
               </div>
@@ -358,11 +371,11 @@ export default function BuildingDetailClient({ building }) {
             {/* APPLIANCES — Toronto only */}
             {building.appliancesList?.length > 0 && (
               <div className="bd-section">
-                <h2>🔌 Appliances</h2>
+                <h2>{l.appliances}</h2>
                 <div className="bd-pills">
                   {building.appliancesList.map((a, i) => {
                     const icon = getIcon(a, APPLIANCE_ICONS);
-                    return <span key={i} className="bd-pill bd-pill-blue">{icon && <span className="bd-pill-emoji">{icon}</span>}{a}</span>;
+                    return <span key={i} className="bd-pill bd-pill-blue">{icon && <span className="bd-pill-emoji">{icon}</span>}{labelText(lang, a)}</span>;
                   })}
                 </div>
               </div>
@@ -370,25 +383,25 @@ export default function BuildingDetailClient({ building }) {
 
             {/* INCLUSIONS — Toronto structured or legacy */}
             <div className="bd-section">
-              <h2>✅ What's included</h2>
+              <h2>{l.included}</h2>
               {building.inclusionsList?.length > 0 ? (
                 <div className="bd-pills">
                   {building.inclusionsList.map((inc, i) => {
                     const icon = getIcon(inc, INCLUSION_ICONS);
-                    return <span key={i} className="bd-pill bd-pill-gold">{icon && <span className="bd-pill-emoji">{icon}</span>}{inc}</span>;
+                    return <span key={i} className="bd-pill bd-pill-gold">{icon && <span className="bd-pill-emoji">{icon}</span>}{labelText(lang, inc)}</span>;
                   })}
                 </div>
               ) : (
                 <div className="bd-pills">
                   {inclusions.map((inc, i) => {
                     const icon = getIcon(inc, INCLUSION_ICONS);
-                    return <span key={i} className="bd-pill bd-pill-gold">{icon && <span className="bd-pill-emoji">{icon}</span>}{inc}</span>;
+                    return <span key={i} className="bd-pill bd-pill-gold">{icon && <span className="bd-pill-emoji">{icon}</span>}{labelText(lang, inc)}</span>;
                   })}
                   {inclusions.length === 0 && (
                     <span style={{color:"var(--text-mute)",fontSize:14}}>
                       {/* An explicit "No Inclusions" beats "Not specified": a renter
                           who reads "not specified" phones to ask. */}
-                      {building.noInclusions ? "Nothing included — utilities are extra" : "Not specified"}
+                      {building.noInclusions ? l.nothingIncluded : l.notSpecified}
                     </span>
                   )}
                 </div>
@@ -397,20 +410,20 @@ export default function BuildingDetailClient({ building }) {
                 <div className="bd-incl-grid" style={{marginTop:16}}>
                   {building.parking && (
                     <div className="bd-incl">
-                      <div className="bd-incl-label">Parking</div>
+                      <div className="bd-incl-label">{l.parking}</div>
                       <div className="bd-incl-value">{building.parking}</div>
                     </div>
                   )}
                   {building.pets && (
                     <div className="bd-incl">
-                      <div className="bd-incl-label">Pets</div>
+                      <div className="bd-incl-label">{l.pets}</div>
                       <div className="bd-incl-value">{building.pets}</div>
                     </div>
                   )}
                   {building.isFurnished && (
                     <div className="bd-incl">
-                      <div className="bd-incl-label">Furnishing</div>
-                      <div className="bd-incl-value">Furnished units available</div>
+                      <div className="bd-incl-label">{l.furnishing}</div>
+                      <div className="bd-incl-value">{l.furnishedUnits}</div>
                     </div>
                   )}
                 </div>
@@ -423,42 +436,42 @@ export default function BuildingDetailClient({ building }) {
             <div className="bd-form-card">
               {!submitted ? (
                 <>
-                  <div className="bd-form-tag">Book a visit</div>
-                  <h3>Interested in this property?</h3>
-                  <p className="bd-form-sub">A RentBolt agent will reach out within 24 hours to arrange a tour.</p>
+                  <div className="bd-form-tag">{l.bookVisit}</div>
+                  <h3>{l.formTitle}</h3>
+                  <p className="bd-form-sub">{l.formSub}</p>
 
                   <form onSubmit={handleSubmit} className="bd-form">
                     <div className="bd-field">
-                      <label>Full name *</label>
+                      <label>{t.form.fullName} *</label>
                       <input
                         type="text"
                         value={form.name}
                         onChange={e => setForm({...form, name: e.target.value})}
-                        placeholder="John Smith"
+                        placeholder={t.form.namePh}
                         required
                       />
                     </div>
                     <div className="bd-field">
-                      <label>Email *</label>
+                      <label>{t.form.email} *</label>
                       <input
                         type="email"
                         value={form.email}
                         onChange={e => setForm({...form, email: e.target.value})}
-                        placeholder="you@example.com"
+                        placeholder={t.form.emailPh}
                         required
                       />
                     </div>
                     <div className="bd-field">
-                      <label>Phone (optional)</label>
+                      <label>{t.form.phone} ({t.form.optional})</label>
                       <input
                         type="tel"
                         value={form.phone}
                         onChange={e => setForm({...form, phone: e.target.value})}
-                        placeholder="(555) 123-4567"
+                        placeholder={t.form.phonePh}
                       />
                     </div>
                     <div className="bd-field">
-                      <label>Visit type</label>
+                      <label>{l.visitType}</label>
                       <div className="bd-radio-group">
                         <label className={`bd-radio${form.visitType === "in-person" ? " active" : ""}`}>
                           <input
@@ -468,7 +481,7 @@ export default function BuildingDetailClient({ building }) {
                             checked={form.visitType === "in-person"}
                             onChange={e => setForm({...form, visitType: e.target.value})}
                           />
-                          <span>In-person</span>
+                          <span>{l.inPerson}</span>
                         </label>
                         <label className={`bd-radio${form.visitType === "virtual" ? " active" : ""}`}>
                           <input
@@ -478,12 +491,12 @@ export default function BuildingDetailClient({ building }) {
                             checked={form.visitType === "virtual"}
                             onChange={e => setForm({...form, visitType: e.target.value})}
                           />
-                          <span>Virtual</span>
+                          <span>{l.virtual}</span>
                         </label>
                       </div>
                     </div>
                     <div className="bd-field">
-                      <label>Move-in date (optional)</label>
+                      <label>{l.moveIn} ({t.form.optional})</label>
                       <input
                         type="date"
                         value={form.moveIn}
@@ -491,31 +504,31 @@ export default function BuildingDetailClient({ building }) {
                       />
                     </div>
                     <div className="bd-field">
-                      <label>Anything we should know? (optional)</label>
+                      <label>{l.anything} ({t.form.optional})</label>
                       <textarea
                         rows="3"
                         value={form.message}
                         onChange={e => setForm({...form, message: e.target.value})}
-                        placeholder="Budget, must-haves, timing..."
+                        placeholder={l.anythingPh}
                       />
                     </div>
 
                     {error && <div className="bd-form-error">{error}</div>}
 
                     <button type="submit" className="bd-form-btn" disabled={submitting}>
-                      {submitting ? "Sending..." : "Book a visit →"}
+                      {submitting ? t.form.sending : l.submit}
                     </button>
                     <p className="bd-form-disclaim">
-                      Free. No commitment. We'll reach out within 24 hours.
+                      {l.disclaim}
                     </p>
                   </form>
                 </>
               ) : (
                 <div className="bd-form-success">
                   <div className="bd-success-icon">✓</div>
-                  <h3>Request received</h3>
-                  <p>A RentBolt agent will reach out shortly to arrange your visit.</p>
-                  <a href="/search" className="bd-form-btn-out">Browse more buildings →</a>
+                  <h3>{l.doneTitle}</h3>
+                  <p>{l.doneText}</p>
+                  <a href={lp("/search")} className="bd-form-btn-out">{l.browseMore}</a>
                 </div>
               )}
             </div>

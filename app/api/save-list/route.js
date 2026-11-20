@@ -57,6 +57,7 @@ export async function POST(request) {
   try {
     saved = await saveLead({
       kind: "saved-list",
+      lang: ["en", "fr", "es"].includes(body?.lang) ? body.lang : "en",
       name,
       email,
       phone,
