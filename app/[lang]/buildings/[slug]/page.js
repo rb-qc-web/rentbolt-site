@@ -44,7 +44,7 @@ export default async function BuildingPage({ params }) {
 
   return (
     <>
-      <BuildingLd building={building} />
+      <BuildingLd building={building} lang={params.lang} />
       <BuildingDetailClient building={building} />
     </>
   );

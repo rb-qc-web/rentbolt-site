@@ -1,4 +1,7 @@
 import { meta } from "@/lib/brand";
+import { getDict } from "@/lib/i18n";
+import { absoluteUrl } from "@/lib/i18n/seo";
+import { labelText } from "@/lib/i18n/labels";
 import { CITY_PAGES } from "@/lib/cityContent";
 
 // Structured data (schema.org JSON-LD). This is what lets Google show a price,
@@ -49,7 +52,8 @@ export function OrganizationLd() {
 }
 
 /** One listing. */
-export function BuildingLd({ building }) {
+export function BuildingLd({ building, lang = "en" }) {
+  const t = getDict(lang);
   const name = building.publicName || building.name;
   const beds = (building.bedrooms || []).filter(n => n > 0);
 
@@ -57,7 +61,7 @@ export function BuildingLd({ building }) {
     "@context": "https://schema.org",
     "@type": "Residence",
     name,
-    url: `${meta.url}/buildings/${building.slug}`,
+    url: absoluteUrl(lang, `/buildings/${building.slug}`),
     address: {
       "@type": "PostalAddress",
       // Locality only — no streetAddress. See the note at the top of the file.
@@ -86,7 +90,7 @@ export function BuildingLd({ building }) {
   if (amenities.length) {
     data.amenityFeature = amenities.map(a => ({
       "@type": "LocationFeatureSpecification",
-      name: a,
+      name: labelText(lang, a),
       value: true,
     }));
   }
@@ -113,14 +117,14 @@ export function BuildingLd({ building }) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: meta.url },
+      { "@type": "ListItem", position: 1, name: t.city.home, item: absoluteUrl(lang, "/") },
       // Points at the city landing page rather than a filtered search URL:
       // that page is the one meant to rank, and breadcrumbs are an internal
       // link from all ~700 listings to it.
-      { "@type": "ListItem", position: 2, name: `Apartments in ${building.city}`,
+      { "@type": "ListItem", position: 2, name: t.city.crumb(t.cities[building.city] || building.city),
         item: citySlug(building.city)
-          ? `${meta.url}/apartments/${citySlug(building.city)}`
-          : `${meta.url}/search?city=${encodeURIComponent(building.city)}` },
+          ? absoluteUrl(lang, `/apartments/${citySlug(building.city)}`)
+          : `${absoluteUrl(lang, "/search")}?city=${encodeURIComponent(building.city)}` },
       { "@type": "ListItem", position: 3, name },
     ],
   };

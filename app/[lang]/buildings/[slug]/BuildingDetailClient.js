@@ -10,7 +10,7 @@ import FindAPlaceModal from "@/components/FindAPlaceModal";
 import { submitLead } from "@/lib/submitLead";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
 import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
-import { money, bedsLong, tagLabel, unitTypeText, errorText } from "@/lib/i18n/format";
+import { money, bedsFull, tagLabel, unitTypeText, errorText } from "@/lib/i18n/format";
 import { labelText } from "@/lib/i18n/labels";
 
 function Bolt() {
@@ -171,7 +171,7 @@ export default function BuildingDetailClient({ building }) {
   if (building.electricityIncl) inclusions.push("Electricity");
   if (building.internetIncl) inclusions.push("Internet");
 
-  const bedsLabel = bedsLong(t, building.bedrooms);
+  const bedsLabel = bedsFull(t, building.bedrooms);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

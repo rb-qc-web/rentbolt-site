@@ -5,7 +5,6 @@ import { meta } from "@/lib/brand";
 import { OrganizationLd } from "@/app/components/StructuredData";
 import { LangProvider } from "@/lib/i18n/LangContext";
 import { getDict, isLocale, LOCALES, LOCALE_TAGS, LOCALE_OG } from "@/lib/i18n";
-import { alternatesFor } from "@/lib/i18n/seo";
 
 // The root layout for every public page, in every language. The admin has its
 // own (app/admin/layout.js) and is never translated.
@@ -33,7 +32,6 @@ export function generateMetadata({ params }) {
     },
     twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true },
-    alternates: alternatesFor(lang, "/"),
   };
 }
 

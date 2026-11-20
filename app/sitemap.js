@@ -1,6 +1,7 @@
 import { fetchBuildings } from "@/lib/monday";
-import { meta } from "@/lib/brand";
 import { CITY_PAGES } from "@/lib/cityContent";
+import { LOCALES } from "@/lib/i18n/config";
+import { alternatesFor, absoluteUrl } from "@/lib/i18n/seo";
 
 // robots.txt has pointed crawlers at /sitemap.xml since launch, but no sitemap
 // existed — every crawler that asked got a 404. With ~700 listings, this is the
@@ -8,7 +9,20 @@ import { CITY_PAGES } from "@/lib/cityContent";
 //
 // Rebuilt hourly rather than at build time, so a newly leased building drops
 // out and a new one appears without a deploy.
+//
+// Every page is listed once per language, and each entry names its
+// counterparts in the other languages. That is the sitemap half of hreflang:
+// it tells Google the /fr and /es pages are translations of the English one
+// rather than three sites competing for the same search.
 export const revalidate = 3600;
+
+function entries(path, rest) {
+  return LOCALES.map((lang) => ({
+    url: absoluteUrl(lang, path),
+    alternates: { languages: alternatesFor(lang, path).languages },
+    ...rest,
+  }));
+}
 
 export default async function sitemap() {
   const now = new Date();
@@ -19,22 +33,19 @@ export default async function sitemap() {
   // claiming everything changed on every crawl teaches Google to ignore the
   // signal entirely.
   const pages = [
-    { url: meta.url,                      lastModified: now, changeFrequency: "daily",   priority: 1.0 },
-    { url: `${meta.url}/search`,          lastModified: now, changeFrequency: "daily",   priority: 0.9 },
-    { url: `${meta.url}/find-a-place`,    lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${meta.url}/landlords`,       lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${meta.url}/contact`,         lastModified: now, changeFrequency: "yearly",  priority: 0.4 },
+    ...entries("/",             { lastModified: now, changeFrequency: "daily",   priority: 1.0 }),
+    ...entries("/search",       { lastModified: now, changeFrequency: "daily",   priority: 0.9 }),
+    ...entries("/find-a-place", { lastModified: now, changeFrequency: "monthly", priority: 0.8 }),
+    ...entries("/landlords",    { lastModified: now, changeFrequency: "monthly", priority: 0.7 }),
+    ...entries("/contact",      { lastModified: now, changeFrequency: "yearly",  priority: 0.4 }),
   ];
 
   // City pages rank for "apartments for rent in <city>", the search that
   // actually brings tenants, so they sit just below the home page.
   for (const c of CITY_PAGES) {
-    pages.push({
-      url: `${meta.url}/apartments/${c.slug}`,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 0.95,
-    });
+    pages.push(...entries(`/apartments/${c.slug}`, {
+      lastModified: now, changeFrequency: "daily", priority: 0.95,
+    }));
   }
 
   // /saved and /admin are deliberately absent: one is personal to the visitor
@@ -43,14 +54,10 @@ export default async function sitemap() {
     const buildings = await fetchBuildings();
     for (const b of buildings) {
       if (!b?.slug) continue;
-      pages.push({
-        url: `${meta.url}/buildings/${b.slug}`,
-        changeFrequency: "weekly",
-        priority: 0.7,
-      });
+      pages.push(...entries(`/buildings/${b.slug}`, { changeFrequency: "weekly", priority: 0.7 }));
     }
   } catch (err) {
-    // A sitemap listing the five static pages still beats a 404, so a Monday or
+    // A sitemap listing the static pages still beats a 404, so a Monday or
     // Redis failure must not take the whole file down with it.
     console.error("[sitemap] could not load buildings:", err.message);
   }

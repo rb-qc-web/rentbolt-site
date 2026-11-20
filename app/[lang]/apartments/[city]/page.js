@@ -4,7 +4,11 @@ import { meta } from "@/lib/brand";
 import { getBuildingPhoto } from "@/lib/cityPhotos";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
 import FavouriteButton from "@/app/components/FavouriteButton";
-import { CITY_PAGES, getCityPage, knowBlocksFor } from "@/lib/cityContent";
+import { CITY_PAGES, getCityPage } from "@/lib/cityContent";
+import { getDict, localePath } from "@/lib/i18n";
+import { localizeCityPage, localizedKnowBlocks } from "@/lib/i18n/cities";
+import { alternatesFor, absoluteUrl } from "@/lib/i18n/seo";
+import { money, num, bedsShort } from "@/lib/i18n/format";
 import { CityLd } from "./CityLd";
 import "./city.css";
 
@@ -22,28 +26,27 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
-  const page = getCityPage(params.city);
+  const lang = params.lang;
+  const page = localizeCityPage(getCityPage(params.city), lang);
   if (!page) return {};
+  const c = getDict(lang).city;
 
   const buildings = await cityBuildings(page.city);
   const from = lowestPrice(buildings);
 
   // The description carries a real figure where there is one — a count and a
   // price are what make a result worth clicking over six identical ones.
-  const n = buildings.length;
-  const noun = `${n} apartment building${n === 1 ? "" : "s"}`;
-  const desc = from
-    ? `${noun} for rent in ${page.display}, from $${from.toLocaleString()}/month. Browse availability and book a viewing with a local RentBolt advisor. No fee for renters.`
-    : `Apartment buildings for rent in ${page.display}. Browse availability and book a viewing with a local RentBolt advisor. No fee for renters.`;
+  const desc = c.metaDesc(page.display, buildings.length, from ? money(lang, from) : null);
+  const path = `/apartments/${page.slug}`;
 
   return {
-    title: `${page.headline} — Available Now`,
+    title: c.metaTitle(page.headline),
     description: desc,
-    alternates: { canonical: `${meta.url}/apartments/${page.slug}` },
+    alternates: alternatesFor(lang, path),
     openGraph: {
       title: `${page.headline} | RentBolt`,
       description: desc,
-      url: `${meta.url}/apartments/${page.slug}`,
+      url: absoluteUrl(lang, path),
       type: "website",
     },
   };
@@ -64,8 +67,12 @@ const lowestPrice = (list) => {
 };
 
 export default async function CityPage({ params }) {
-  const page = getCityPage(params.city);
+  const lang = params.lang;
+  const page = localizeCityPage(getCityPage(params.city), lang);
   if (!page) notFound();
+  const t = getDict(lang);
+  const c = t.city;
+  const lp = (path) => localePath(lang, path);
 
   const buildings = await cityBuildings(page.city);
   const from = lowestPrice(buildings);
@@ -78,17 +85,20 @@ export default async function CityPage({ params }) {
     .sort((a, b) => (b.photoGallery?.length || 0) - (a.photoGallery?.length || 0))
     .slice(0, 12);
 
-  const searchHref = `/search?city=${encodeURIComponent(page.city)}`;
-  const know = knowBlocksFor(page);
+  const searchHref = `${lp("/search")}?city=${encodeURIComponent(page.city)}`;
+  const know = localizedKnowBlocks(page, lang);
+  // "in Montréal" for Quebec, "in Ontario" for the rest — the rules described
+  // are provincial, and Montréal is the only Quebec market.
+  const knowWhere = page.province === "Quebec" ? c.inCity(page.display) : c.inOntario;
 
   return (
     <>
-      <CityLd page={page} buildings={buildings} from={from} />
+      <CityLd page={page} buildings={buildings} from={from} lang={lang} />
       <SiteHeader />
 
       <main className="ct-wrap">
         <nav className="ct-crumbs" aria-label="Breadcrumb">
-          <a href="/">Home</a>
+          <a href={lp("/")}>{c.home}</a>
           <span aria-hidden="true">›</span>
           <span>{page.display}</span>
         </nav>
@@ -100,28 +110,28 @@ export default async function CityPage({ params }) {
           <div className="ct-stats">
             <div>
               <strong>{buildings.length}</strong>
-              <span>building{buildings.length === 1 ? "" : "s"} listed</span>
+              <span>{c.buildingsListed(buildings.length)}</span>
             </div>
             {from && (
               <div>
-                <strong>${from.toLocaleString()}</strong>
-                <span>starting rent</span>
+                <strong>{money(lang, from)}</strong>
+                <span>{c.startingRent}</span>
               </div>
             )}
             {neighbourhoods.length > 0 && (
               <div>
                 <strong>{neighbourhoods.length}</strong>
-                <span>neighbourhood{neighbourhoods.length === 1 ? "" : "s"}</span>
+                <span>{c.neighbourhoods(neighbourhoods.length)}</span>
               </div>
             )}
             <div>
-              <strong>$0</strong>
-              <span>cost to renters</span>
+              <strong>{money(lang, 0)}</strong>
+              <span>{c.costToRenters}</span>
             </div>
           </div>
 
           <a className="ct-cta" href={searchHref}>
-            See all {page.display} listings on the map →
+            {c.seeAll(page.display)}
           </a>
         </header>
 
@@ -131,12 +141,12 @@ export default async function CityPage({ params }) {
 
         {featured.length > 0 && (
           <section className="ct-section">
-            <h2>Available buildings in {page.display}</h2>
+            <h2>{c.available(page.display)}</h2>
             <div className="ct-grid">
               {featured.map(b => (
-                <a key={b.id} className="ct-card" href={`/buildings/${b.slug}`}>
+                <a key={b.id} className="ct-card" href={lp(`/buildings/${b.slug}`)}>
                   <div className="ct-card-photo">
-                    <img src={getBuildingPhoto(b)} alt={`${b.publicName || b.name}, ${b.city}`} loading="lazy" />
+                    <img src={getBuildingPhoto(b)} alt={`${b.publicName || b.name}, ${page.display}`} loading="lazy" />
                     <FavouriteButton id={b.id} className="ct-card-fav" />
                   </div>
                   <div className="ct-card-body">
@@ -144,13 +154,13 @@ export default async function CityPage({ params }) {
                     <h3>{b.publicName || b.name}</h3>
                     {b.bedrooms?.length > 0 && (
                       <p className="ct-card-beds">
-                        {b.bedrooms.map(n => (n === 0 ? "Studio" : `${n}BR`)).join(" · ")}
+                        {bedsShort(t, b.bedrooms)}
                       </p>
                     )}
                     <p className="ct-card-price">
                       {b.startingPrice > 0
-                        ? `from $${Number(b.startingPrice).toLocaleString()}/mo`
-                        : "Contact us for pricing"}
+                        ? c.cardFrom(money(lang, b.startingPrice))
+                        : t.units.contactForPricing}
                     </p>
                   </div>
                 </a>
@@ -158,7 +168,7 @@ export default async function CityPage({ params }) {
             </div>
             {buildings.length > featured.length && (
               <a className="ct-more" href={searchHref}>
-                View all {buildings.length} buildings in {page.display} →
+                {c.viewAll(num(lang, buildings.length), page.display)}
               </a>
             )}
           </section>
@@ -166,9 +176,9 @@ export default async function CityPage({ params }) {
 
         {neighbourhoods.length > 0 && (
           <section className="ct-section">
-            <h2>Neighbourhoods we cover in {page.display}</h2>
+            <h2>{c.hoodsTitle(page.display)}</h2>
             <p className="ct-lead">
-              Each links straight through to what is available there right now.
+              {c.hoodsLead}
             </p>
             <ul className="ct-hoods">
               {neighbourhoods.map(h => (
@@ -182,12 +192,12 @@ export default async function CityPage({ params }) {
 
         {bedSet.length > 0 && (
           <section className="ct-section">
-            <h2>Browse {page.display} apartments by size</h2>
+            <h2>{c.bySize(page.display)}</h2>
             <ul className="ct-beds">
               {bedSet.map(n => (
                 <li key={n}>
                   <a href={`${searchHref}&beds=${n === 0 ? 0 : Math.min(n, 3)}`}>
-                    {n === 0 ? "Studio" : n >= 3 ? "3+ bedroom" : `${n} bedroom`} apartments in {page.display}
+                    {c.sizeLink(n, page.display)}
                   </a>
                 </li>
               ))}
@@ -196,7 +206,7 @@ export default async function CityPage({ params }) {
         )}
 
         <section className="ct-section">
-          <h2>What to know about renting in {page.province === "Quebec" ? page.display : "Ontario"}</h2>
+          <h2>{c.knowTitle(knowWhere)}</h2>
           <div className="ct-know">
             {know.map(k => (
               <div key={k.h}>
@@ -206,12 +216,12 @@ export default async function CityPage({ params }) {
             ))}
           </div>
           <p className="ct-note">
-            General guidance, not legal advice — rules change, and your lease governs.
+            {c.note}
           </p>
         </section>
 
         <section className="ct-section">
-          <h2>Common questions</h2>
+          <h2>{c.faqTitle}</h2>
           <div className="ct-faq">
             {page.faqs.map(f => (
               <details key={f.q}>
@@ -223,20 +233,19 @@ export default async function CityPage({ params }) {
         </section>
 
         <section className="ct-end">
-          <h2>Not seeing the right place?</h2>
+          <h2>{c.endTitle}</h2>
           <p>
-            We have more in {page.display} than we list publicly. Tell us what you need
-            and a local advisor will go and find it.
+            {c.endText(page.display)}
           </p>
-          <a className="ct-cta" href="/find-a-place">Tell us what you&rsquo;re looking for →</a>
+          <a className="ct-cta" href={lp("/find-a-place")}>{c.endCta}</a>
         </section>
 
         <nav className="ct-other" aria-label="Other cities">
-          <h2>Apartments in other cities</h2>
+          <h2>{c.otherTitle}</h2>
           <ul>
-            {CITY_PAGES.filter(c => c.slug !== page.slug).map(c => (
-              <li key={c.slug}>
-                <a href={`/apartments/${c.slug}`}>Apartments for rent in {c.display}</a>
+            {CITY_PAGES.filter(o => o.slug !== page.slug).map(o => (
+              <li key={o.slug}>
+                <a href={lp(`/apartments/${o.slug}`)}>{c.otherLink(t.cities[o.city] || o.display)}</a>
               </li>
             ))}
           </ul>
