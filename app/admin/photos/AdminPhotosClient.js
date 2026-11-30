@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { adminStore } from "@/lib/adminSession";
 
 const NAVY = "#0A1F5C";
 const GOLD = "#C9A84C";
@@ -36,7 +37,7 @@ export default function AdminPhotosClient() {
       if (res.status === 401) {
         setAuthError("Wrong password");
         setAuthed(false);
-        sessionStorage.removeItem("rb_admin_pw");
+        adminStore.removeItem("rb_admin_pw");
         return false;
       }
 
@@ -70,7 +71,7 @@ export default function AdminPhotosClient() {
   }
 
   useEffect(() => {
-    const saved = sessionStorage.getItem("rb_admin_pw");
+    const saved = adminStore.getItem("rb_admin_pw");
     if (saved) { setPw(saved); loadBuildings(saved); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -78,7 +79,7 @@ export default function AdminPhotosClient() {
   async function handleLogin(e) {
     e.preventDefault();
     const ok = await loadBuildings(pw);
-    if (ok) sessionStorage.setItem("rb_admin_pw", pw);
+    if (ok) adminStore.setItem("rb_admin_pw", pw);
   }
 
   // Load existing gallery when a building is picked

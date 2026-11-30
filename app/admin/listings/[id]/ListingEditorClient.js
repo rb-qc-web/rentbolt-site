@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adminStore } from "@/lib/adminSession";
 
 const NAVY = "#0A1F5C";
 const PW_KEY = "rb_admin_pw";
@@ -30,7 +31,7 @@ export default function ListingEditorClient({ id }) {
 
   async function load(password = pw) {
     const res = await api(`/api/admin/listing?id=${encodeURIComponent(id)}`, {}, password);
-    if (res.status === 401) { sessionStorage.removeItem(PW_KEY); setAuthed(false); setError("Wrong password"); return false; }
+    if (res.status === 401) { adminStore.removeItem(PW_KEY); setAuthed(false); setError("Wrong password"); return false; }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { setAuthed(true); setError(data.error || `Server error (${res.status})`); return false; }
     const l = data.listing;
@@ -45,7 +46,7 @@ export default function ListingEditorClient({ id }) {
   }
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(PW_KEY);
+    const saved = adminStore.getItem(PW_KEY);
     if (saved) { setPw(saved); load(saved); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -58,7 +59,7 @@ export default function ListingEditorClient({ id }) {
 
   async function signIn(e) {
     e.preventDefault();
-    if (await load(pw)) sessionStorage.setItem(PW_KEY, pw);
+    if (await load(pw)) adminStore.setItem(PW_KEY, pw);
   }
 
   // ---- switch ----

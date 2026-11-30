@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adminStore } from "@/lib/adminSession";
 
 const NAVY = "#0A1F5C";
 const PW_KEY = "rb_admin_pw";
@@ -58,7 +59,7 @@ export default function AdminHomeClient() {
         );
       }
       setAuthed(false);
-      sessionStorage.removeItem(PW_KEY);
+      adminStore.removeItem(PW_KEY);
       return false;
     } catch (err) {
       setAuthError(`Network error: ${err.message}`);
@@ -99,7 +100,7 @@ export default function AdminHomeClient() {
   }
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(PW_KEY);
+    const saved = adminStore.getItem(PW_KEY);
     if (saved) {
       setPw(saved);
       verify(saved);
@@ -109,7 +110,7 @@ export default function AdminHomeClient() {
 
   async function handleLogin(e) {
     e.preventDefault();
-    if (await verify(pw)) sessionStorage.setItem(PW_KEY, pw);
+    if (await verify(pw)) adminStore.setItem(PW_KEY, pw);
   }
 
   if (!authed) {
@@ -145,7 +146,7 @@ export default function AdminHomeClient() {
         <button
           type="button"
           onClick={() => {
-            sessionStorage.removeItem(PW_KEY);
+            adminStore.removeItem(PW_KEY);
             setAuthed(false);
             setPw("");
             setStats(null);

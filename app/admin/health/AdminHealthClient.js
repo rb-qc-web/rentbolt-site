@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { TOOLS, CITIES } from "./tools";
+import { adminStore } from "@/lib/adminSession";
 
 const NAVY = "#0A1F5C";
 
@@ -47,7 +48,7 @@ export default function AdminHealthClient() {
         );
       }
       setAuthed(false);
-      sessionStorage.removeItem(PW_KEY);
+      adminStore.removeItem(PW_KEY);
       return false;
     } catch (err) {
       setAuthError(`Network error: ${err.message}`);
@@ -58,7 +59,7 @@ export default function AdminHealthClient() {
   }
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(PW_KEY);
+    const saved = adminStore.getItem(PW_KEY);
     if (saved) {
       setPw(saved);
       verify(saved);
@@ -68,7 +69,7 @@ export default function AdminHealthClient() {
 
   async function handleLogin(e) {
     e.preventDefault();
-    if (await verify(pw)) sessionStorage.setItem(PW_KEY, pw);
+    if (await verify(pw)) adminStore.setItem(PW_KEY, pw);
   }
 
   function setParam(toolId, name, value) {
@@ -111,7 +112,7 @@ export default function AdminHealthClient() {
       if (res.status === 401) {
         setAuthed(false);
         setAuthError("Session expired. Sign in again.");
-        sessionStorage.removeItem(PW_KEY);
+        adminStore.removeItem(PW_KEY);
         return;
       }
       setResults((r) => ({
@@ -170,7 +171,7 @@ export default function AdminHealthClient() {
           <button
             type="button"
             onClick={() => {
-              sessionStorage.removeItem(PW_KEY);
+              adminStore.removeItem(PW_KEY);
               setAuthed(false);
               setPw("");
               setResults({});

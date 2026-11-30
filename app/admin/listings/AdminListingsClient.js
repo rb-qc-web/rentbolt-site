@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { adminStore } from "@/lib/adminSession";
 
 const NAVY = "#0A1F5C";
 const PW_KEY = "rb_admin_pw";
@@ -41,7 +42,7 @@ export default function AdminListingsClient() {
       if (res.status === 401) {
         setAuthError("Wrong password");
         setAuthed(false);
-        sessionStorage.removeItem(PW_KEY);
+        adminStore.removeItem(PW_KEY);
         return false;
       }
       if (res.status === 429) {
@@ -77,14 +78,14 @@ export default function AdminListingsClient() {
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get("view");
     if (VIEWS.some(([k]) => k === v)) setView(v);
-    const saved = sessionStorage.getItem(PW_KEY);
+    const saved = adminStore.getItem(PW_KEY);
     if (saved) { setPw(saved); load(saved); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleLogin(e) {
     e.preventDefault();
-    if (await load(pw)) sessionStorage.setItem(PW_KEY, pw);
+    if (await load(pw)) adminStore.setItem(PW_KEY, pw);
   }
 
   async function toggle(b) {
