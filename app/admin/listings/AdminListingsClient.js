@@ -5,24 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 const NAVY = "#0A1F5C";
 const PW_KEY = "rb_admin_pw";
 
-const CHECKS = [
-  ["location", "Location"],
-  ["photo", "Photo"],
-  ["price", "Price"],
-  ["units", "Units"],
-  ["description", "Description"],
-];
-// What a listing needs before it is "ready". Units and description are shown
-// but not required, matching lib/visibility.js.
-const REQUIRED = ["location", "photo", "price"];
-
-const VIEWS = [
-  ["ready", "Ready to publish"],
-  ["drafts", "All drafts"],
-  ["live", "Live"],
-  ["all", "Everything"],
-];
-
 export default function AdminListingsClient() {
   const [pw, setPw] = useState("");
   const [authed, setAuthed] = useState(false);
@@ -31,7 +13,7 @@ export default function AdminListingsClient() {
 
   const [buildings, setBuildings] = useState([]);
   const [query, setQuery] = useState("");
-  const [view, setView] = useState("all");
+  const [onlyIssues, setOnlyIssues] = useState(false);
   const [saving, setSaving] = useState({});
 
   async function load(password) {
@@ -75,8 +57,6 @@ export default function AdminListingsClient() {
   }
 
   useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("view");
-    if (VIEWS.some(([k]) => k === v)) setView(v);
     const saved = sessionStorage.getItem(PW_KEY);
     if (saved) { setPw(saved); load(saved); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -88,50 +68,36 @@ export default function AdminListingsClient() {
   }
 
   async function toggle(b) {
-    const next = !b.published;
-    if (next) {
-      const missing = REQUIRED.filter(k => !b.checks[k]).map(k => CHECKS.find(c => c[0] === k)[1].toLowerCase());
-      if (missing.length && !window.confirm(
-        `"${b.mondayName || b.name}" has no ${missing.join(", no ")}.\n\n` +
-        `Renters will see it like that. Publish anyway?`
-      )) return;
-    }
-    setSaving(s => ({ ...s, [b.id]: true }));
-    // Optimistic: the switch should feel instant, and a failure puts it back.
-    setBuildings(list => list.map(x => (x.id === b.id ? { ...x, published: next } : x)));
+    const next = !b.hidden;
+    setSaving(s => ({ ...s, [b.slug]: true }));
+    // Optimistic: the toggle should feel instant, and a failure puts it back.
+    setBuildings(list => list.map(x => (x.slug === b.slug ? { ...x, hidden: next } : x)));
     try {
       const res = await fetch("/api/admin/visibility", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-password": pw },
-        body: JSON.stringify({ id: b.id, published: next }),
+        body: JSON.stringify({ slug: b.slug, hidden: next }),
       });
       if (!res.ok) throw new Error(`${res.status}`);
-      setAuthError("");
     } catch {
-      setBuildings(list => list.map(x => (x.id === b.id ? { ...x, published: !next } : x)));
-      setAuthError(`Could not change "${b.mondayName || b.name}". Try again.`);
+      setBuildings(list => list.map(x => (x.slug === b.slug ? { ...x, hidden: !next } : x)));
+      setAuthError(`Could not change "${b.name}". Try again.`);
     } finally {
-      setSaving(s => ({ ...s, [b.id]: false }));
+      setSaving(s => ({ ...s, [b.slug]: false }));
     }
   }
 
-  const counts = useMemo(() => ({
-    live: buildings.filter(b => b.published).length,
-    drafts: buildings.filter(b => !b.published).length,
-    ready: buildings.filter(b => !b.published && b.complete).length,
-    all: buildings.length,
-  }), [buildings]);
-
-  const shown = useMemo(() => {
+  const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return buildings.filter(b => {
-      if (view === "live" && !b.published) return false;
-      if (view === "drafts" && b.published) return false;
-      if (view === "ready" && (b.published || !b.complete)) return false;
+      if (onlyIssues && !(b.noUnits || b.noPrice)) return false;
       if (!q) return true;
-      return `${b.mondayName} ${b.name} ${b.city}`.toLowerCase().includes(q);
+      return `${b.name} ${b.city}`.toLowerCase().includes(q);
     });
-  }, [buildings, query, view]);
+  }, [buildings, query, onlyIssues]);
+
+  const hiddenCount = buildings.filter(b => b.hidden).length;
+  const issueCount = buildings.filter(b => !b.hidden && (b.noUnits || b.noPrice)).length;
 
   if (!authed) {
     return (
@@ -156,81 +122,62 @@ export default function AdminListingsClient() {
         <div>
           <h1 style={S.h1}>Listings</h1>
           <p style={S.sub}>
-            {counts.live} live · {counts.drafts} draft{counts.drafts === 1 ? "" : "s"}
-            {counts.ready > 0 && <> · <strong style={{ color: "#166534" }}>{counts.ready} ready to publish</strong></>}
+            {buildings.length - hiddenCount} on the site · {hiddenCount} hidden
           </p>
         </div>
         <a href="/admin" style={S.link}>← All tools</a>
       </header>
 
       <p style={S.note}>
-        New listings from Monday arrive here as drafts. Nothing reaches the site until you switch it on,
-        and switching it off takes it down straight away. A listing marked Leased in Monday leaves the
-        site on its own, whatever its switch says.
+        Hiding takes a building off the site immediately — search, city pages, the map and its
+        own page. Nothing is deleted: it stays in Monday, and unhiding puts it straight back.
       </p>
+
+      {issueCount > 0 && (
+        <div style={S.warn}>
+          <strong>{issueCount} listing{issueCount === 1 ? " is" : "s are"} live with no units or no price.</strong>{" "}
+          Renters can see {issueCount === 1 ? "it" : "them"} but cannot filter by bedrooms or budget, so
+          {issueCount === 1 ? " it" : " they"} will mostly be found by accident.
+          <button type="button" onClick={() => setOnlyIssues(true)} style={{ ...S.ghost, marginLeft: 10 }}>
+            Show me
+          </button>
+        </div>
+      )}
 
       {authError && <div style={S.err}>{authError}</div>}
 
-      <div style={S.tabs} role="tablist">
-        {VIEWS.map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={view === k}
-            onClick={() => setView(k)} style={view === k ? S.tabOn : S.tab}>
-            {label} <span style={S.tabCount}>{counts[k]}</span>
-          </button>
-        ))}
+      <div style={S.controls}>
+        <label style={S.checkLabel}>
+          <input type="checkbox" checked={onlyIssues} onChange={e => setOnlyIssues(e.target.checked)} />
+          Only listings missing data
+        </label>
         <input value={query} onChange={e => setQuery(e.target.value)}
-          placeholder="Search building or city…" style={S.search} />
+          placeholder="Search name or city…" style={S.search} />
       </div>
 
       <div style={S.list}>
-        {shown.length === 0 && (
-          <div style={S.empty}>
-            {view === "ready" && !query
-              ? "No complete drafts waiting. Drafts need a location, a photo and a price to show up here."
-              : "Nothing matches."}
-          </div>
-        )}
-        {shown.map(b => (
-          <div key={b.id} style={S.row} data-id={b.id}>
-            <div style={S.thumb}>
-              {b.photo
-                ? <img src={b.photo} alt="" style={S.thumbImg} loading="lazy" />
-                : <span style={S.thumbNone}>No photo</span>}
-            </div>
-
+        {visible.length === 0 && <div style={S.empty}>Nothing matches.</div>}
+        {visible.map(b => (
+          <div key={b.slug} style={{ ...S.row, opacity: b.hidden ? 0.6 : 1 }}>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={S.rowName}>{b.mondayName || b.name}</div>
+              <div style={S.rowName}>{b.name}</div>
               <div style={S.rowMeta}>
-                {b.city} · on the site as “{b.name}”
-              </div>
-              <div style={S.checks}>
-                {CHECKS.map(([k, label]) => (
-                  <span key={k} style={b.checks[k] ? S.chkOk : (REQUIRED.includes(k) ? S.chkMissing : S.chkSoft)}>
-                    {b.checks[k] ? "✓" : "✗"} {label}
-                  </span>
-                ))}
-              </div>
-              <div style={S.links}>
-                {b.mondayUrl && <a href={b.mondayUrl} target="_blank" rel="noreferrer" style={S.smallLink}>Open in Monday</a>}
-                {b.published && <a href={`/buildings/${b.slug}`} target="_blank" rel="noreferrer" style={S.smallLink}>View on site</a>}
+                {b.city}
+                {b.noUnits && <span style={S.tag}>no units</span>}
+                {b.noPrice && <span style={S.tag}>no price</span>}
+                {b.hidden && <span style={{ ...S.tag, background: "#F1F5F9", color: "#475569" }}>hidden</span>}
               </div>
             </div>
-
+            {!b.hidden && (
+              <a href={`/buildings/${b.slug}`} target="_blank" rel="noreferrer" style={S.link}>View</a>
+            )}
             <button
               type="button"
-              role="switch"
-              aria-checked={b.published}
-              aria-label={`${b.published ? "Live" : "Draft"}: ${b.mondayName || b.name}`}
               onClick={() => toggle(b)}
-              disabled={saving[b.id]}
-              style={S.switchWrap}
+              disabled={saving[b.slug]}
+              style={b.hidden ? S.showBtn : S.hideBtn}
             >
-              <span style={{ ...S.switchTrack, background: b.published ? "#16A34A" : "#CBD5E1" }}>
-                <span style={{ ...S.switchKnob, transform: b.published ? "translateX(20px)" : "translateX(0)" }} />
-              </span>
-              <span style={{ ...S.switchLabel, color: b.published ? "#166534" : "#64748B" }}>
-                {saving[b.id] ? "…" : b.published ? "Live" : "Draft"}
-              </span>
+              {saving[b.slug] ? "…" : b.hidden ? "Put back" : "Hide"}
             </button>
           </div>
         ))}
@@ -238,8 +185,6 @@ export default function AdminListingsClient() {
     </main>
   );
 }
-
-const chip = { borderRadius: 999, padding: "2px 8px", fontSize: 11, fontWeight: 650, whiteSpace: "nowrap" };
 
 const S = {
   gate: { minHeight: "100vh", display: "grid", placeItems: "center", background: "#F8FAFC", padding: 24 },
@@ -250,45 +195,39 @@ const S = {
   gateTitle: { fontSize: 20, fontWeight: 700, color: NAVY },
   gateBlurb: { margin: 0, fontSize: 13, lineHeight: 1.5, color: "#64748B" },
 
-  page: { maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" },
+  page: { maxWidth: 820, margin: "0 auto", padding: "40px 24px 80px" },
   head: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap", marginBottom: 16 },
   h1: { margin: 0, fontSize: 28, fontWeight: 700, color: NAVY },
   sub: { margin: "6px 0 0", fontSize: 14, color: "#64748B" },
-  note: { margin: "0 0 18px", fontSize: 13, lineHeight: 1.6, color: "#64748B", maxWidth: 660 },
+  note: { margin: "0 0 18px", fontSize: 13, lineHeight: 1.6, color: "#64748B", maxWidth: 620 },
 
-  tabs: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 14 },
-  tab: { minHeight: 36, padding: "0 13px", border: "1px solid #E2E8F0", borderRadius: 999, background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer" },
-  tabOn: { minHeight: 36, padding: "0 13px", border: `1px solid ${NAVY}`, borderRadius: 999, background: NAVY, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer" },
-  tabCount: { opacity: 0.7, fontWeight: 500, marginLeft: 2 },
+  warn: {
+    background: "#FFFBEB", border: "1px solid #FDE68A", color: "#92400E",
+    borderRadius: 11, padding: "13px 16px", marginBottom: 16, fontSize: 14, lineHeight: 1.55,
+  },
+
+  controls: { display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 14 },
+  checkLabel: { display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#475569", minHeight: 38 },
   search: {
     marginLeft: "auto", minHeight: 38, padding: "0 13px", border: "1px solid #E8EBF0",
-    borderRadius: 999, fontSize: 13, width: 240, maxWidth: "100%", boxSizing: "border-box",
+    borderRadius: 999, fontSize: 13, width: 240, boxSizing: "border-box",
   },
 
   list: { display: "flex", flexDirection: "column", gap: 8 },
-  empty: { background: "#fff", border: "1px solid #E2E8F0", borderRadius: 12, padding: "40px 20px", textAlign: "center", color: "#94A3B8", fontSize: 14, lineHeight: 1.5 },
+  empty: { background: "#fff", border: "1px solid #E2E8F0", borderRadius: 12, padding: "40px 20px", textAlign: "center", color: "#94A3B8", fontSize: 14 },
   row: {
-    display: "flex", alignItems: "center", gap: 14, background: "#fff",
-    border: "1px solid #E2E8F0", borderRadius: 11, padding: "12px 14px",
+    display: "flex", alignItems: "center", gap: 12, background: "#fff",
+    border: "1px solid #E2E8F0", borderRadius: 11, padding: "12px 16px",
   },
-  thumb: { width: 72, height: 54, borderRadius: 8, overflow: "hidden", background: "#F1F5F9", flexShrink: 0, display: "grid", placeItems: "center" },
-  thumbImg: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
-  thumbNone: { fontSize: 10, color: "#94A3B8", textAlign: "center", padding: 4 },
   rowName: { fontSize: 14, fontWeight: 650, color: NAVY, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  rowMeta: { fontSize: 12, color: "#8B92A5", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  checks: { display: "flex", gap: 5, flexWrap: "wrap", marginTop: 7 },
-  chkOk: { ...chip, background: "#F0FDF4", color: "#166534" },
-  chkMissing: { ...chip, background: "#FEF2F2", color: "#991B1B" },
-  chkSoft: { ...chip, background: "#F8FAFC", color: "#94A3B8" },
-  links: { display: "flex", gap: 14, marginTop: 6 },
-  smallLink: { color: NAVY, fontSize: 12, fontWeight: 600, textDecoration: "none" },
-
-  switchWrap: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4, border: 0, background: "transparent", cursor: "pointer", padding: 6, flexShrink: 0, minWidth: 56 },
-  switchTrack: { width: 44, height: 24, borderRadius: 999, position: "relative", transition: "background .15s", display: "block" },
-  switchKnob: { position: "absolute", top: 2, left: 2, width: 20, height: 20, borderRadius: "50%", background: "#fff", boxShadow: "0 1px 2px rgba(0,0,0,.25)", transition: "transform .15s", display: "block" },
-  switchLabel: { fontSize: 11, fontWeight: 700 },
+  rowMeta: { fontSize: 12, color: "#8B92A5", marginTop: 3, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" },
+  tag: { background: "#FFFBEB", color: "#92400E", borderRadius: 999, padding: "2px 8px", fontSize: 11, fontWeight: 650 },
 
   link: { color: NAVY, fontSize: 13, fontWeight: 600, textDecoration: "none", flexShrink: 0, minHeight: 36, display: "flex", alignItems: "center" },
+  hideBtn: { minHeight: 36, padding: "0 14px", border: "1px solid #E2E8F0", borderRadius: 8, background: "#fff", color: "#475569", fontSize: 13, fontWeight: 600, cursor: "pointer", flexShrink: 0 },
+  showBtn: { minHeight: 36, padding: "0 14px", border: `1px solid ${NAVY}`, borderRadius: 8, background: NAVY, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", flexShrink: 0 },
+  ghost: { minHeight: 32, padding: "0 10px", border: "1px solid #FDE68A", borderRadius: 7, background: "#fff", color: "#92400E", fontSize: 12, fontWeight: 600, cursor: "pointer" },
+
   input: { minHeight: 42, padding: "0 12px", border: "1px solid #CBD5E1", borderRadius: 9, fontSize: 15 },
   primary: { minHeight: 42, border: 0, borderRadius: 9, background: NAVY, color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer" },
   err: { background: "#FEF2F2", color: "#991B1B", border: "1px solid #FECACA", borderRadius: 8, padding: "10px 12px", fontSize: 13, marginBottom: 14 },

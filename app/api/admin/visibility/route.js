@@ -1,57 +1,42 @@
-import { revalidatePath } from "next/cache";
 import { checkAuthLimited } from "../_auth";
 import { fetchAllBuildings } from "@/lib/monday";
-import { setPublished, visibilityConfigured, listingChecks, isComplete } from "@/lib/visibility";
+import { setHidden, visibilityConfigured } from "@/lib/visibility";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-// Every listing monday has, whether it is on the site, and the switch.
+// Which buildings are on the site, and the switch to take one off it.
 //
-// Reads the cached list rather than monday directly — this is a switch, not a
+// Reads the cached list rather than monday directly — this is a toggle, not a
 // sync, and there is no reason to spend query budget to draw a list of names.
-// Admin only: it returns monday's own item names, which carry the landlord's
-// building name and civic number.
 
 export async function GET(request) {
   const auth = await checkAuthLimited(request);
   if (!auth.ok) return auth.response || Response.json({ error: auth.error }, { status: auth.status });
 
   if (!visibilityConfigured()) {
-    return Response.json({ error: "Redis is not configured, so the publish switch cannot be stored." }, { status: 503 });
+    return Response.json({ error: "Redis is not configured, so visibility cannot be stored." }, { status: 503 });
   }
 
   try {
     const all = await fetchAllBuildings();
     const buildings = all
-      .map(b => {
-        const checks = listingChecks(b);
-        return {
-          id: String(b.id),
-          slug: b.slug,
-          name: b.name,
-          mondayName: b._admin?.mondayName || "",
-          mondayUrl: b._admin?.boardId
-            ? `https://rentbolt-team.monday.com/boards/${b._admin.boardId}/pulses/${b.id}`
-            : "",
-          city: b.city,
-          photo: b.photoGallery?.[0] || b.photoUrl || "",
-          published: Boolean(b.published),
-          complete: isComplete(b),
-          checks,
-          // Kept for the admin home page's "needs attention" count.
-          noUnits: !checks.units,
-          noPrice: !checks.price,
-        };
-      })
-      .sort((a, b) => a.city.localeCompare(b.city) || (a.mondayName || a.name).localeCompare(b.mondayName || b.name));
+      .map(b => ({
+        slug: b.slug,
+        name: b.name,
+        city: b.city,
+        hidden: Boolean(b.hidden),
+        // The two reasons you would actually want to hide something, surfaced
+        // so the list doubles as a shortlist of what to take down. These are
+        // exactly the Ajax buildings with no unit subitems.
+        noUnits: !(b.beds?.length),
+        noPrice: !b.startingPrice,
+      }))
+      .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
 
-    const published = buildings.filter(b => b.published).length;
     return Response.json({
       total: buildings.length,
-      published,
-      drafts: buildings.length - published,
-      ready: buildings.filter(b => !b.published && b.complete).length,
+      hidden: buildings.filter(b => b.hidden).length,
       buildings,
     });
   } catch (err) {
@@ -67,23 +52,18 @@ export async function POST(request) {
   try { body = await request.json(); }
   catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
 
-  const id = String(body?.id || "").trim();
-  if (!id) return Response.json({ error: "No listing given" }, { status: 400 });
+  const slug = String(body?.slug || "").trim();
+  if (!slug) return Response.json({ error: "No building given" }, { status: 400 });
 
-  // Only a listing we actually have can be switched, so a stray id cannot
-  // quietly accumulate in the published list forever.
+  // Only a building we actually serve can be toggled, so a stray slug cannot
+  // quietly accumulate in the hidden set forever.
   const all = await fetchAllBuildings();
-  if (!all.some(b => String(b.id) === id)) {
-    return Response.json({ error: "Unknown listing" }, { status: 400 });
+  if (!all.some(b => b.slug === slug)) {
+    return Response.json({ error: "Unknown building" }, { status: 400 });
   }
 
-  const result = await setPublished(id, Boolean(body?.published));
+  const result = await setHidden(slug, Boolean(body?.hidden));
   if (!result.ok) return Response.json({ error: result.error }, { status: 500 });
 
-  // Rebuild the cached pages now, so the change shows on the home page, city
-  // pages and the listing's own page straight away rather than within the
-  // next ten minutes.
-  try { revalidatePath("/", "layout"); } catch { /* the search page is live anyway */ }
-
-  return Response.json({ ok: true, id, published: result.published });
+  return Response.json({ ok: true, slug, hidden: result.hidden });
 }
