@@ -199,7 +199,7 @@ export default function AdminListingsClient() {
             </div>
 
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={S.rowName}>{b.mondayName || b.name}</div>
+              <a href={`/admin/listings/${b.id}`} style={{ ...S.rowName, display: "block", textDecoration: "none" }}>{b.mondayName || b.name}</a>
               <div style={S.rowMeta}>
                 {b.city} · on the site as “{b.name}”
               </div>
@@ -211,6 +211,7 @@ export default function AdminListingsClient() {
                 ))}
               </div>
               <div style={S.links}>
+                <a href={`/admin/listings/${b.id}`} style={{ ...S.smallLink, fontWeight: 700 }}>Edit photos, description, prices →</a>
                 {b.mondayUrl && <a href={b.mondayUrl} target="_blank" rel="noreferrer" style={S.smallLink}>Open in Monday</a>}
                 {b.published && <a href={`/buildings/${b.slug}`} target="_blank" rel="noreferrer" style={S.smallLink}>View on site</a>}
               </div>
@@ -280,7 +281,7 @@ const S = {
   chkOk: { ...chip, background: "#F0FDF4", color: "#166534" },
   chkMissing: { ...chip, background: "#FEF2F2", color: "#991B1B" },
   chkSoft: { ...chip, background: "#F8FAFC", color: "#94A3B8" },
-  links: { display: "flex", gap: 14, marginTop: 6 },
+  links: { display: "flex", gap: 14, marginTop: 6, flexWrap: "wrap" },
   smallLink: { color: NAVY, fontSize: 12, fontWeight: 600, textDecoration: "none" },
 
   switchWrap: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4, border: 0, background: "transparent", cursor: "pointer", padding: 6, flexShrink: 0, minWidth: 56 },
