@@ -19,7 +19,7 @@ const TOOLS = [
   {
     href: "/admin/listings",
     title: "Listings",
-    blurb: "Take a building off the site without deleting anything in Monday. For listings that are not ready to be seen.",
+    blurb: "Every listing in Monday, with a switch to put it on the site or take it off. New listings wait here as drafts until you publish them.",
   },
   {
     href: "/admin/health",
@@ -91,9 +91,10 @@ export default function AdminHomeClient() {
       leadsTotal: leads?.total,
       leadsToday: leads?.leads?.filter(l => (l.createdAt || "").startsWith(today)).length,
       undelivered: leads?.undelivered,
-      listings: visibility ? visibility.total - visibility.hidden : undefined,
-      hidden: visibility?.hidden,
-      needsAttention: visibility?.buildings?.filter(b => !b.hidden && (b.noUnits || b.noPrice)).length,
+      listings: visibility?.published,
+      drafts: visibility?.drafts,
+      ready: visibility?.ready,
+      needsAttention: visibility?.buildings?.filter(b => b.published && (b.noUnits || b.noPrice)).length,
     });
   }
 
@@ -160,7 +161,12 @@ export default function AdminHomeClient() {
           <Stat label="Leads today" value={stats.leadsToday} />
           <Stat label="Leads all time" value={stats.leadsTotal} />
           <Stat label="Live listings" value={stats.listings} />
-          <Stat label="Hidden" value={stats.hidden} />
+          <Stat
+            label="Drafts ready to publish"
+            value={stats.ready}
+            alert={stats.ready > 0}
+            href={stats.ready > 0 ? "/admin/listings?view=ready" : null}
+          />
           <Stat
             label="Not in Monday"
             value={stats.undelivered}
