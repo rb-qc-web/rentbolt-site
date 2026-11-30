@@ -5,7 +5,11 @@ import { BuildingLd } from "@/app/components/StructuredData";
 
 // Render on-demand instead of pre-building all pages (faster build)
 // Aligned with the 10-minute data cron so pricing and status don't go stale.
-export const revalidate = 600;
+// Rendered on every request from the saved copy in Redis (fast; monday is
+// never contacted from here). Pages used to be built ahead of time, and a page
+// built while the data was unavailable stayed empty for up to an hour — that
+// is how /apartments/montreal showed "0 buildings".
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 // Dynamic metadata for SEO

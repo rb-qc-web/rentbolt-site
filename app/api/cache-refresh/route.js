@@ -1,9 +1,9 @@
-import { Redis } from "@upstash/redis";
+import { revalidatePath } from "next/cache";
+import { refreshBuildingsCache } from "@/lib/monday";
 import { invalidatePricing } from "@/lib/pricing";
 import { checkAuthLimited } from "../admin/_auth";
 import { rateLimit, tooMany } from "@/lib/rateLimit";
 
-const CACHE_KEY = "rentbolt:buildings:v27";
 
 // Clears the buildings cache so the next page view pulls fresh data from
 // monday. Run from the button on /admin/health.
@@ -35,11 +35,13 @@ export async function GET(request) {
   }
 
   try {
-    const redis = new Redis({
-      url: process.env.UPSTASH_REDIS_REST_URL,
-      token: process.env.UPSTASH_REDIS_REST_TOKEN,
-    });
-    await redis.del(CACHE_KEY);
+    // Pull from monday now rather than deleting the copy: pages no longer
+    // pull from monday themselves (see refreshBuildingsCache), so a delete
+    // would just mean serving the backup until the next cron run.
+    const { buildings, failures, kept } = await refreshBuildingsCache();
+    // Rebuild the saved pages (home, city pages, listings) from the new copy,
+    // instead of letting them show old data for up to an hour.
+    try { revalidatePath("/", "layout"); } catch { /* search is live regardless */ }
 
     // Marks the pricing snapshot stale rather than deleting it, so the last
     // known good prices survive if the very next feed fetch fails.
@@ -47,7 +49,13 @@ export async function GET(request) {
 
     return Response.json({
       success: true,
-      message: "Cache cleared. Next request will fetch fresh data from Monday.",
+      message: kept
+        ? `Monday returned too little (${failures.length} board(s) failed), so the previous listings were kept.`
+        : failures.length
+          ? `Refreshed. ${failures.map(f => f.city).join(", ")} failed to load and kept their previous listings.`
+          : `Refreshed: ${buildings.length} listings.`,
+      buildings: buildings.length,
+      boardFailures: failures,
       pricing: pricingQueued
         ? "Pricing will also refetch on the next request."
         : "No pricing snapshot to refresh (feed not configured, or never fetched).",
@@ -56,3 +64,5 @@ export async function GET(request) {
     return Response.json({ error: err.message }, { status: 500 });
   }
 }
+
+export const maxDuration = 60;

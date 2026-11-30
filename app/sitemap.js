@@ -8,7 +8,8 @@ import { CITY_PAGES } from "@/lib/cityContent";
 //
 // Rebuilt hourly rather than at build time, so a newly leased building drops
 // out and a new one appears without a deploy.
-export const revalidate = 3600;
+// Built from the saved copy on each request; see app/page.js for why.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap() {
   const now = new Date();
