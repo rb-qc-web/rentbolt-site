@@ -1,9 +1,9 @@
+import { CACHE_KEY } from "@/lib/monday";
 import { Redis } from "@upstash/redis";
 import { invalidatePricing } from "@/lib/pricing";
 import { checkAuthLimited } from "../admin/_auth";
 import { rateLimit, tooMany } from "@/lib/rateLimit";
 
-const CACHE_KEY = "rentbolt:buildings:v27";
 
 // Clears the buildings cache so the next page view pulls fresh data from
 // monday. Run from the button on /admin/health.
