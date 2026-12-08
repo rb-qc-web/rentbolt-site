@@ -1,3 +1,4 @@
+import { localizeBuildings } from "@/lib/i18n/names";
 import { notFound } from "next/navigation";
 import { fetchBuildings } from "@/lib/monday";
 import { meta } from "@/lib/brand";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }) {
   if (!page) return {};
   const c = getDict(lang).city;
 
-  const buildings = await cityBuildings(page.city);
+  const buildings = await cityBuildings(page.city, params.lang);
   const from = lowestPrice(buildings);
 
   // The description carries a real figure where there is one — a count and a
@@ -52,9 +53,9 @@ export async function generateMetadata({ params }) {
   };
 }
 
-async function cityBuildings(city) {
+async function cityBuildings(city, lang) {
   try {
-    const all = await fetchBuildings();
+    const all = localizeBuildings(lang, await fetchBuildings());
     return all.filter(b => b.city === city);
   } catch {
     return [];
@@ -74,7 +75,7 @@ export default async function CityPage({ params }) {
   const c = t.city;
   const lp = (path) => localePath(lang, path);
 
-  const buildings = await cityBuildings(page.city);
+  const buildings = await cityBuildings(page.city, params.lang);
   const from = lowestPrice(buildings);
 
   // Every figure on this page is read from the live listings rather than

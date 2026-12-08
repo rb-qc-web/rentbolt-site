@@ -1,3 +1,4 @@
+import { localizeBuilding } from "@/lib/i18n/names";
 import { fetchBuildingBySlug } from "@/lib/monday";
 import { notFound } from "next/navigation";
 import BuildingDetailClient from "./BuildingDetailClient";
@@ -17,7 +18,7 @@ export const dynamicParams = true;
 
 // Dynamic metadata for SEO
 export async function generateMetadata({ params }) {
-  const building = await fetchBuildingBySlug(params.slug);
+  const building = localizeBuilding(params.lang, await fetchBuildingBySlug(params.slug));
   if (!building) return {};
 
   const lang = params.lang;
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function BuildingPage({ params }) {
-  const building = await fetchBuildingBySlug(params.slug);
+  const building = localizeBuilding(params.lang, await fetchBuildingBySlug(params.slug));
   if (!building) notFound();
 
   return (

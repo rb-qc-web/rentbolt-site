@@ -43,7 +43,7 @@ export default function SavedClient({ buildings }) {
         flexible,
         note,
         buildings: saved.map(b => ({
-          id: b.id, name: b.publicName, city: b.city,
+          id: b.id, name: b.nameEn || b.publicName, city: b.city,
           neighbourhood: b.neighbourhood, price: b.startingPrice,
         })),
       }, "/api/save-list");

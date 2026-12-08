@@ -190,7 +190,7 @@ export default function BuildingDetailClient({ building }) {
         building: {
           id: building.id,
           slug: building.slug,
-          name: building.publicName || building.name,
+          name: building.nameEn || building.publicName || building.name,
           city: building.city,
         },
       });

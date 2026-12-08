@@ -1,3 +1,4 @@
+import { localizeBuildings } from "@/lib/i18n/names";
 import { fetchBuildings, fetchCities } from "@/lib/monday";
 import HomeClient from "./HomeClient";
 import { alternatesFor } from "@/lib/i18n/seo";
@@ -16,8 +17,8 @@ export function generateMetadata({ params }) {
   return { alternates: alternatesFor(params.lang, "/") };
 }
 
-export default async function HomePage() {
-  const buildings = await fetchBuildings();
+export default async function HomePage({ params }) {
+  const buildings = localizeBuildings(params.lang, await fetchBuildings());
   const cities = await fetchCities();
 
   return <HomeClient buildings={buildings} cities={cities} />;

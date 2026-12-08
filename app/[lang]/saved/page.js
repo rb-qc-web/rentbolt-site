@@ -1,3 +1,4 @@
+import { localizeBuildings } from "@/lib/i18n/names";
 import { fetchBuildings } from "@/lib/monday";
 import SavedClient from "./SavedClient";
 import { getDict } from "@/lib/i18n";
@@ -11,13 +12,14 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default async function SavedPage() {
-  const buildings = await fetchBuildings();
+export default async function SavedPage({ params }) {
+  const buildings = localizeBuildings(params.lang, await fetchBuildings());
   // Only what the saved list needs to render.
   const slim = buildings.map(b => ({
     id: b.id,
     slug: b.slug,
     publicName: b.publicName || b.name,
+    nameEn: b.nameEn || b.publicName || b.name,
     city: b.city,
     neighbourhood: b.neighbourhood || "",
     startingPrice: b.startingPrice || 0,

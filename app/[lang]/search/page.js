@@ -1,3 +1,4 @@
+import { localizeBuildings } from "@/lib/i18n/names";
 import { Suspense } from "react";
 import { fetchBuildings } from "@/lib/monday";
 import SearchClient from "./SearchClient";
@@ -19,8 +20,8 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default async function SearchPage() {
-  const buildings = await fetchBuildings();
+export default async function SearchPage({ params }) {
+  const buildings = localizeBuildings(params.lang, await fetchBuildings());
   // Only buildings with valid coordinates can render on the map
   const mappable = buildings.filter(b => b.lat && b.lng && b.lat !== 0 && b.lng !== 0);
   return (
