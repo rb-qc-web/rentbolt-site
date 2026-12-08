@@ -2,9 +2,11 @@ import { fetchBuildings, fetchCities } from "@/lib/monday";
 import HomeClient from "./HomeClient";
 import { alternatesFor } from "@/lib/i18n/seo";
 
-// ISR: revalidate building data every 15 minutes
-// Aligned with the 10-minute data cron.
-export const revalidate = 600;
+// Rendered on every request from the saved copy in Redis (fast; monday is
+// never contacted from here). Pages used to be built ahead of time, and a page
+// built while the data was unavailable stayed empty for up to an hour — that
+// is how /apartments/montreal showed "0 buildings".
+export const dynamic = "force-dynamic";
 
 // Title and description come from the layout; the home page only adds its own
 // canonical and language alternates. They are set per page rather than in the

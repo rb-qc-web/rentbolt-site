@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adminStore } from "@/lib/adminSession";
 
 const NAVY = "#0A1F5C";
 const PW_KEY = "rb_admin_pw";
@@ -19,7 +20,7 @@ const TOOLS = [
   {
     href: "/admin/listings",
     title: "Listings",
-    blurb: "Take a building off the site without deleting anything in Monday. For listings that are not ready to be seen.",
+    blurb: "Every listing in Monday, with a switch to put it on the site or take it off. New listings wait here as drafts until you publish them.",
   },
   {
     href: "/admin/health",
@@ -58,7 +59,7 @@ export default function AdminHomeClient() {
         );
       }
       setAuthed(false);
-      sessionStorage.removeItem(PW_KEY);
+      adminStore.removeItem(PW_KEY);
       return false;
     } catch (err) {
       setAuthError(`Network error: ${err.message}`);
@@ -91,14 +92,15 @@ export default function AdminHomeClient() {
       leadsTotal: leads?.total,
       leadsToday: leads?.leads?.filter(l => (l.createdAt || "").startsWith(today)).length,
       undelivered: leads?.undelivered,
-      listings: visibility ? visibility.total - visibility.hidden : undefined,
-      hidden: visibility?.hidden,
-      needsAttention: visibility?.buildings?.filter(b => !b.hidden && (b.noUnits || b.noPrice)).length,
+      listings: visibility?.published,
+      drafts: visibility?.drafts,
+      ready: visibility?.ready,
+      needsAttention: visibility?.buildings?.filter(b => b.published && (b.noUnits || b.noPrice)).length,
     });
   }
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(PW_KEY);
+    const saved = adminStore.getItem(PW_KEY);
     if (saved) {
       setPw(saved);
       verify(saved);
@@ -108,7 +110,7 @@ export default function AdminHomeClient() {
 
   async function handleLogin(e) {
     e.preventDefault();
-    if (await verify(pw)) sessionStorage.setItem(PW_KEY, pw);
+    if (await verify(pw)) adminStore.setItem(PW_KEY, pw);
   }
 
   if (!authed) {
@@ -144,7 +146,7 @@ export default function AdminHomeClient() {
         <button
           type="button"
           onClick={() => {
-            sessionStorage.removeItem(PW_KEY);
+            adminStore.removeItem(PW_KEY);
             setAuthed(false);
             setPw("");
             setStats(null);
@@ -160,7 +162,12 @@ export default function AdminHomeClient() {
           <Stat label="Leads today" value={stats.leadsToday} />
           <Stat label="Leads all time" value={stats.leadsTotal} />
           <Stat label="Live listings" value={stats.listings} />
-          <Stat label="Hidden" value={stats.hidden} />
+          <Stat
+            label="Drafts ready to publish"
+            value={stats.ready}
+            alert={stats.ready > 0}
+            href={stats.ready > 0 ? "/admin/listings?view=ready" : null}
+          />
           <Stat
             label="Not in Monday"
             value={stats.undelivered}

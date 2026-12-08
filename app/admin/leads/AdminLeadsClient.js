@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { adminStore } from "@/lib/adminSession";
 
 const NAVY = "#0A1F5C";
 
@@ -18,7 +19,7 @@ const KIND_COLORS = {
   "saved-list": { bg: "#FDF2F8", fg: "#9D174D" },
 };
 
-// Shares sessionStorage with the photo tool so signing in once covers both.
+// Shares the admin sign-in (lib/adminSession) with every other admin tool.
 const PW_KEY = "rb_admin_pw";
 
 export default function AdminLeadsClient() {
@@ -47,7 +48,7 @@ export default function AdminLeadsClient() {
       if (res.status === 401) {
         setAuthError("Wrong password");
         setAuthed(false);
-        sessionStorage.removeItem(PW_KEY);
+        adminStore.removeItem(PW_KEY);
         return false;
       }
 
@@ -83,7 +84,7 @@ export default function AdminLeadsClient() {
   }
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(PW_KEY);
+    const saved = adminStore.getItem(PW_KEY);
     if (saved) { setPw(saved); load(saved); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -91,7 +92,7 @@ export default function AdminLeadsClient() {
   async function handleLogin(e) {
     e.preventDefault();
     const ok = await load(pw);
-    if (ok) sessionStorage.setItem(PW_KEY, pw);
+    if (ok) adminStore.setItem(PW_KEY, pw);
   }
 
   // Re-send to Monday. `id` omitted retries everything currently failed, which

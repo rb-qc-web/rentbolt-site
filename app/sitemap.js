@@ -7,14 +7,13 @@ import { alternatesFor, absoluteUrl } from "@/lib/i18n/seo";
 // existed — every crawler that asked got a 404. With ~700 listings, this is the
 // difference between Google finding them and Google finding the home page.
 //
-// Rebuilt hourly rather than at build time, so a newly leased building drops
-// out and a new one appears without a deploy.
+// Built from the saved copy on each request; see app/[lang]/page.js for why.
 //
 // Every page is listed once per language, and each entry names its
 // counterparts in the other languages. That is the sitemap half of hreflang:
 // it tells Google the /fr and /es pages are translations of the English one
 // rather than three sites competing for the same search.
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 function entries(path, rest) {
   return LOCALES.map((lang) => ({

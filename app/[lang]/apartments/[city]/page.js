@@ -19,11 +19,11 @@ import "./city.css";
 //
 // Server-rendered on purpose. The copy has to be in the HTML a crawler
 // receives, not assembled after hydration.
-export const revalidate = 3600;
-
-export function generateStaticParams() {
-  return CITY_PAGES.map(c => ({ city: c.slug }));
-}
+// Rendered on every request from the saved copy in Redis (fast; monday is
+// never contacted from here). Pages used to be built ahead of time, and a page
+// built while the data was unavailable stayed empty for up to an hour — that
+// is how /apartments/montreal showed "0 buildings".
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const lang = params.lang;
