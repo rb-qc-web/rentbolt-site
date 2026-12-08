@@ -96,6 +96,18 @@ export const TOOLS = [
     params: [{ name: "name", label: "Name contains", type: "text", placeholder: "vittorio", required: true }],
   },
   {
+    id: "test-alert",
+    path: "/api/admin/test-alert",
+    title: "Send a test lead email",
+    blurb:
+      "Sends one test email to the lead-alert inbox. Use it after setting up the email account, to check alerts arrive.",
+    summary: (d) => [
+      ["Sent", d.sent ? "yes" : "no"],
+      ["To", d.to],
+      ["Problem", d.sent ? undefined : d.reason],
+    ],
+  },
+  {
     id: "cache-refresh",
     path: "/api/cache-refresh",
     title: "Clear the cache",

@@ -1,4 +1,5 @@
-import { saveLead, forwardToMonday, leadsConfigured, recordDelivery } from "@/lib/leadStore";
+import { saveLead, forwardToMonday, leadsConfigured, recordDelivery, recordAlert } from "@/lib/leadStore";
+import { sendLeadAlert } from "@/lib/leadAlert";
 import { rateLimit, tooMany } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -142,8 +143,15 @@ export async function POST(request) {
   // the visitor — but it is recorded on the lead itself, so it is visible to
   // us in the admin and can be retried. A log line alone was no good: nobody
   // reads server logs on a Friday night.
-  const fwd = await forwardToMonday(saved);
+  // Monday and the email alert go out side by side; neither can fail the
+  // submit, and both outcomes are recorded on the lead. Two separate writes,
+  // one after the other, so neither overwrites the other's field.
+  const [fwd, alert] = await Promise.all([forwardToMonday(saved), sendLeadAlert(saved)]);
   await recordDelivery(saved.id, fwd);
+  await recordAlert(saved.id, alert);
+  if (!alert.sent && alert.reason !== "not configured") {
+    console.error("[leads] email alert failed:", alert.reason);
+  }
   if (!fwd.forwarded && fwd.reason !== "not configured") {
     console.error("[leads] Monday forward failed:", fwd.reason);
   }

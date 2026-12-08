@@ -234,6 +234,8 @@ export default function AdminLeadsClient() {
               const c = KIND_COLORS[l.kind] || { bg: "#F1F5F9", fg: "#334155" };
               const isOpen = openId === l.id;
               const failed = l.delivery?.state === "failed";
+              const emailFailed = l.alert?.state === "failed";
+              const flagged = failed || emailFailed;
               return (
                 <div key={l.id || l.createdAt} style={{ background: "#fff", borderRadius: 14, boxShadow: "0 1px 3px rgba(10,31,92,0.06)", overflow: "hidden" }}>
                   <button
@@ -264,7 +266,18 @@ export default function AdminLeadsClient() {
                         Not in Monday
                       </span>
                     )}
-                    <span style={{ marginLeft: failed ? 0 : "auto", fontSize: 12, color: "#8B92A5", flexShrink: 0, whiteSpace: "nowrap" }}>
+                    {emailFailed && (
+                      <span
+                        title={l.alert?.error || "The email alert did not go out"}
+                        style={{
+                          marginLeft: failed ? 0 : "auto", flexShrink: 0, padding: "4px 10px", borderRadius: 999,
+                          fontSize: 11, fontWeight: 700, background: "#FFF7ED", color: "#9A3412", whiteSpace: "nowrap",
+                        }}
+                      >
+                        Email not sent
+                      </span>
+                    )}
+                    <span style={{ marginLeft: flagged ? 0 : "auto", fontSize: 12, color: "#8B92A5", flexShrink: 0, whiteSpace: "nowrap" }}>
                       {fmtDate(l.createdAt)}
                     </span>
                     <span style={{ color: "#C5CBE0", flexShrink: 0, transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}>▾</span>
