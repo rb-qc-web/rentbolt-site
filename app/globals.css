@@ -236,6 +236,12 @@ button { font-family: inherit; cursor: pointer; }
 .rb-search-4 .rb-search-field:nth-child(4) { border-right: 0; }
 .rb-search-4 .rb-search-field:first-child { border-radius: 8px 0 0 8px; }
 .rb-search-4 .rb-search-field select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.rb-search-field input[type="date"] {
+  width: 100%; border: none; background: transparent; outline: none; padding: 0;
+  font-size: 15px; font-weight: 600; color: var(--text); font-family: inherit;
+  cursor: pointer; min-height: 22px;
+}
+.rb-search-field input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .55; }
 .rb-search-4 .rb-search-btn { margin-left: 6px; }
 @media (max-width: 1100px) {
   .rb-search-4 { grid-template-columns: 1fr 1fr; gap: 4px; }

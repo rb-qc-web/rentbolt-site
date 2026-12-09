@@ -13,17 +13,6 @@ import { MOVE_IN_KEY } from "@/lib/moveIn";
 
 const BUDGETS = [1500, 2000, 2500, 3000, 4000];
 
-/** The 1st of each of the next 12 months, e.g. { value: "2027-07-01", month: "July" }. */
-function nextMonths(lang) {
-  const fmt = new Intl.DateTimeFormat(LOCALE_TAGS[lang] || "en-CA", { month: "long", timeZone: "UTC" });
-  const now = new Date();
-  const out = [];
-  for (let i = 1; i <= 12; i++) {
-    const d = new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1));
-    out.push({ value: d.toISOString().slice(0, 10), month: fmt.format(d) });
-  }
-  return out;
-}
 
 function Bolt() {
   return (
@@ -81,10 +70,12 @@ export default function HomeClient({ buildings = [], cities = [] }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [openStep, setOpenStep] = useState(null);
-  // Built after mount: "next 12 months" depends on today's date, and the
-  // server's clock and time zone are not the visitor's.
-  const [moveInMonths, setMoveInMonths] = useState([]);
-  useEffect(() => { setMoveInMonths(nextMonths(lang)); }, [lang]);
+  // Set after mount: "today" is the visitor's date, not the server's.
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const d = new Date();
+    setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+  }, []);
   // Brand hero image. Deliberately a styled lifestyle shot rather than a real
   // listing — it sets the tone, it is not presented as a specific unit.
   const heroPhotos = ["/hero-apartment.jpg"];
@@ -169,12 +160,13 @@ export default function HomeClient({ buildings = [], cities = [] }) {
                 {BUDGETS.map(n => <option key={n} value={n}>{h.upTo(money(lang, n))}</option>)}
               </select>
             </div>
-            <div className="rb-search-field">
+            <div className="rb-search-field" onClick={(e) => {
+              // The whole field opens the calendar, not just the small icon.
+              const input = e.currentTarget.querySelector("input");
+              try { input?.showPicker?.(); } catch { input?.focus(); }
+            }}>
               <label htmlFor="hs-movein">{h.moveInLabel}</label>
-              <select name="movein" id="hs-movein" defaultValue="">
-                <option value="">{h.anyTime}</option>
-                {moveInMonths.map(m => <option key={m.value} value={m.value}>{h.firstOf(m.month)}</option>)}
-              </select>
+              <input type="date" name="movein" id="hs-movein" min={today || undefined} lang={LOCALE_TAGS[lang]} />
             </div>
             <button className="rb-search-btn" type="submit">{h.startSearch}</button>
           </form>
