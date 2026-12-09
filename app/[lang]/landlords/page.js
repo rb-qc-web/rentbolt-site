@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Zap, BadgeCheck, Clock, HandCoins, BarChart3, Globe, Megaphone, Handshake, Phone, Mail, Check } from "lucide-react";
+import { Zap, BadgeCheck, Clock, HandCoins, BarChart3, Globe, Megaphone, Handshake, Phone, Mail, Check, Plus, ArrowRight } from "lucide-react";
 import "./landlords.css";
 import { meta } from "@/lib/brand";
 import { submitLead } from "@/lib/submitLead";
@@ -339,7 +339,16 @@ export default function LandlordsPage() {
             </p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
-            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).map(item => (
+            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).map(item => item.cta ? (
+              // The on-demand card is drawn as an empty "add" slot: the point
+              // is that a building can be plugged in whenever it needs us.
+              <a key={item.title} href="#contact" className="lp-add-card">
+                <span className="lp-add-plus" aria-hidden="true"><Plus size={24} strokeWidth={2.5} /></span>
+                <h3 style={{ fontSize: 15, fontWeight: 800, color: navy, margin: "0 0 10px", lineHeight: 1.3 }}>{item.title}</h3>
+                <p style={{ fontSize: 13, color: textMid, lineHeight: 1.65, margin: "0 0 18px" }}>{item.desc}</p>
+                <span className="lp-add-cta"><Plus size={14} strokeWidth={3} aria-hidden="true" />{item.cta}<ArrowRight size={14} strokeWidth={2.5} aria-hidden="true" /></span>
+              </a>
+            ) : (
               <div key={item.title} style={{ background: bg, borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
                 {item.icon && (
                   <div style={{
