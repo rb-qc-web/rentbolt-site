@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Zap, BadgeCheck, Clock, HandCoins, BarChart3, Globe, Megaphone, Handshake, Phone, Mail, Check } from "lucide-react";
 import "./landlords.css";
+import OnDemandPanel from "./OnDemandPanel";
 import { meta } from "@/lib/brand";
 import { submitLead } from "@/lib/submitLead";
 import { CITY_PAGES } from "@/lib/cityContent";
@@ -273,6 +274,9 @@ export default function LandlordsPage() {
           ))}
         </div>
       </section>
+
+      {/* ── ON DEMAND ── */}
+      <OnDemandPanel />
 
       {/* ── WHO WE WORK WITH ── */}
       <section style={{ background: bg, padding: "80px 32px" }}>
