@@ -15,7 +15,7 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0A1F5C",
+          background: "#1F3FBF",
         }}
       >
         {/* Inline SVG rather than a font glyph: ImageResponse ships no fonts by

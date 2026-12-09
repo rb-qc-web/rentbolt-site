@@ -528,10 +528,10 @@ export default function SearchClient({ buildings, totalCount }) {
           return L.divIcon({
             html: `<div style="
               width:${size}px;height:${size}px;border-radius:50%;
-              background:#0A1F5C;border:3px solid #C9A84C;
+              background:#1F3FBF;border:3px solid #C9A84C;
               color:#fff;font-size:${size >= 52 ? 15 : 13}px;font-weight:800;
               display:flex;align-items:center;justify-content:center;
-              box-shadow:0 4px 16px rgba(10,31,92,0.35);
+              box-shadow:0 4px 16px rgba(31, 63, 191,0.35);
               font-family:inherit;
             ">${count}</div>`,
             className: "",
@@ -545,7 +545,7 @@ export default function SearchClient({ buildings, totalCount }) {
         const isActive = b.id === activeId;
         const isHover = b.id === hoverId;
         const pinSize = isActive || isHover ? 36 : 28;
-        const fill = isActive || isHover ? "#C9A84C" : "#0A1F5C";
+        const fill = isActive || isHover ? "#C9A84C" : "#1F3FBF";
         const border = isActive || isHover ? "#FFFFFF" : "#C9A84C";
 
         const icon = L.divIcon({
@@ -964,7 +964,7 @@ export default function SearchClient({ buildings, totalCount }) {
                 zIndex: 1000,
                 background: "#fff",
                 borderRadius: 14,
-                boxShadow: "0 8px 32px rgba(10,31,92,0.18)",
+                boxShadow: "0 8px 32px rgba(31, 63, 191,0.18)",
                 overflow: "hidden",
                 border: "1.5px solid #E8EBF0",
                 pointerEvents: "auto",
@@ -985,7 +985,7 @@ export default function SearchClient({ buildings, totalCount }) {
                     {cityText(b.city)}{b.neighbourhood ? ` · ${b.neighbourhood}` : ""}
                     {b.tag && <span style={{ marginLeft: 6, color: "#C9A84C" }}>{tagLabel(t, b.tag)}</span>}
                   </div>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: "#0A1F5C", lineHeight: 1.3, marginBottom: 6, paddingRight: 20 }}>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: "#1F3FBF", lineHeight: 1.3, marginBottom: 6, paddingRight: 20 }}>
                     {b.publicName || b.name}
                   </div>
                   <div style={{ fontSize: 12, color: "#5A6278", marginBottom: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -994,7 +994,7 @@ export default function SearchClient({ buildings, totalCount }) {
                   </div>
                   <a href={lp(`/buildings/${b.slug}`)} style={{
                     display: "block", textAlign: "center", padding: "8px 12px",
-                    background: "#0A1F5C", color: "#fff", borderRadius: 8,
+                    background: "#1F3FBF", color: "#fff", borderRadius: 8,
                     fontSize: 13, fontWeight: 700, textDecoration: "none",
                   }}>{s.viewBuilding}</a>
                 </div>

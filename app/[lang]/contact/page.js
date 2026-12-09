@@ -92,7 +92,7 @@ export default function ContactPage({ params }) {
                 style={{
                   display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center",
                   background: "#fff", borderRadius: 20, padding: "32px 24px",
-                  boxShadow: "0 4px 24px rgba(10,31,92,0.08)", border: `1.5px solid ${border}`,
+                  boxShadow: "0 4px 24px rgba(31, 63, 191,0.08)", border: `1.5px solid ${border}`,
                   textDecoration: "none", transition: "all 0.18s",
                 }}>
                 <span style={{ fontSize: 32, marginBottom: 14 }}>{ch.icon}</span>

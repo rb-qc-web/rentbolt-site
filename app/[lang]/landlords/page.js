@@ -9,7 +9,7 @@ import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
 import { useLang, useT } from "@/lib/i18n/LangContext";
 import { errorText } from "@/lib/i18n/format";
 
-const navy = "#0A1F5C";
+const navy = "#1F3FBF";
 const navyDark = "#040E2A";
 const gold = "#C9A84C";
 const bg = "#F7F8FA";
@@ -160,7 +160,7 @@ function PartnershipForm() {
                 display: "flex", alignItems: "center", gap: 10, width: "100%",
                 padding: "13px 16px", borderRadius: 12, cursor: "pointer",
                 border: `1.5px solid ${on ? navy : border}`,
-                background: on ? "rgba(10,31,92,0.04)" : "#fff",
+                background: on ? "rgba(31, 63, 191,0.04)" : "#fff",
                 color: on ? navy : textMid,
                 fontSize: 13.5, fontWeight: on ? 700 : 600, fontFamily: "inherit",
                 textAlign: "left", transition: "all 0.15s",
@@ -183,7 +183,7 @@ function PartnershipForm() {
         width: "100%", padding: "15px 24px", borderRadius: 12, border: "none",
         fontSize: 15, fontWeight: 800, fontFamily: "inherit", cursor: canSubmit && !submitting ? "pointer" : "not-allowed",
         background: canSubmit && !submitting ? `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)` : "#C5CBE0",
-        color: "#fff", boxShadow: canSubmit && !submitting ? "0 6px 24px rgba(10,31,92,0.25)" : "none", transition: "all 0.2s",
+        color: "#fff", boxShadow: canSubmit && !submitting ? "0 6px 24px rgba(31, 63, 191,0.25)" : "none", transition: "all 0.2s",
       }}>
         {submitting ? p.sending : p.submit}
       </button>
@@ -207,7 +207,7 @@ export default function LandlordsPage() {
       <SiteHeader />
       {/* ── HERO ── */}
       <section style={{
-        background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 55%, #1A3278 100%)`,
+        background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 55%, #3D5BD9 100%)`,
         color: "#fff", padding: "90px 32px 100px",
       }}>
         <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
@@ -430,7 +430,7 @@ export default function LandlordsPage() {
 
           <div style={{
             background: "#fff", borderRadius: 20, padding: "36px 32px",
-            boxShadow: "0 4px 32px rgba(10,31,92,0.08)", border: `1px solid ${border}`,
+            boxShadow: "0 4px 32px rgba(31, 63, 191,0.08)", border: `1px solid ${border}`,
           }}>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: navy, margin: "0 0 6px" }}>{p.formTitle}</h3>
             <p style={{ fontSize: 13, color: textMute, margin: "0 0 24px" }}>{p.formSub}</p>

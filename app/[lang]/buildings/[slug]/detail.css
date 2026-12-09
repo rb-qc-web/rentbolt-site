@@ -125,7 +125,7 @@
           padding: 10px 16px;
           background: #fff;
           color: var(--navy);
-          border: 1px solid rgba(10,31,92,0.15);
+          border: 1px solid rgba(31, 63, 191,0.15);
           border-radius: 10px;
           font-size: 13px;
           font-weight: 700;
@@ -478,7 +478,7 @@
         .bd-price-card:hover {
           border-color: var(--navy);
           background: #fff;
-          box-shadow: 0 4px 12px rgba(10,31,92,0.08);
+          box-shadow: 0 4px 12px rgba(31, 63, 191,0.08);
         }
         .bd-price-card-type {
           font-size: 12px;
@@ -567,7 +567,7 @@
           border-color: var(--navy);
           background: #fff;
           transform: translateY(-1px);
-          box-shadow: 0 2px 8px rgba(10,31,92,0.08);
+          box-shadow: 0 2px 8px rgba(31, 63, 191,0.08);
         }
         .bd-pill-emoji {
           font-size: 16px;
@@ -636,7 +636,7 @@
           border: 1px solid var(--border);
           border-radius: 20px;
           padding: 28px;
-          box-shadow: 0 8px 24px rgba(10,31,92,0.06);
+          box-shadow: 0 8px 24px rgba(31, 63, 191,0.06);
         }
         .bd-form-tag {
           display: inline-block;

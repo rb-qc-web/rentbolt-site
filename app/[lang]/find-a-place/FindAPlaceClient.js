@@ -156,7 +156,7 @@ function BudgetSlider({ min, max, onMinChange, onMaxChange }) {
           width: 22px; height: 22px; border-radius: 50%;
           background: ${brand.navy};
           border: 3px solid #fff;
-          box-shadow: 0 2px 6px rgba(10,31,92,0.25);
+          box-shadow: 0 2px 6px rgba(31, 63, 191,0.25);
           cursor: pointer;
           pointer-events: all;
         }
@@ -164,7 +164,7 @@ function BudgetSlider({ min, max, onMinChange, onMaxChange }) {
           width: 22px; height: 22px; border-radius: 50%;
           background: ${brand.navy};
           border: 3px solid #fff;
-          box-shadow: 0 2px 6px rgba(10,31,92,0.25);
+          box-shadow: 0 2px 6px rgba(31, 63, 191,0.25);
           cursor: pointer;
         }
       `}</style>
@@ -219,7 +219,7 @@ export default function FindAPlaceClient() {
           <>
             {/* HERO */}
             <div style={{
-              background: `linear-gradient(135deg, ${brand.navyDark} 0%, ${brand.navy} 60%, #1A3278 100%)`,
+              background: `linear-gradient(135deg, ${brand.navyDark} 0%, ${brand.navy} 60%, #3D5BD9 100%)`,
               // 56 + the fixed header's height, which this page no longer provides itself
               color: "#fff", padding: "130px 32px 52px", textAlign: "center",
             }}>
@@ -237,7 +237,7 @@ export default function FindAPlaceClient() {
             {/* FORM CARD */}
             <div style={{ maxWidth: 680, margin: "0 auto", padding: "0 16px" }}>
               <div style={{
-                background: "#fff", borderRadius: 20, boxShadow: "0 4px 32px rgba(10,31,92,0.08)",
+                background: "#fff", borderRadius: 20, boxShadow: "0 4px 32px rgba(31, 63, 191,0.08)",
                 overflow: "hidden", marginTop: -24, position: "relative",
               }}>
 
@@ -411,7 +411,7 @@ export default function FindAPlaceClient() {
                         ? `linear-gradient(135deg, ${brand.navyDark} 0%, ${brand.navy} 100%)`
                         : "#C5CBE0",
                       color: "#fff",
-                      boxShadow: canSubmit && !submitting ? "0 6px 24px rgba(10,31,92,0.25)" : "none",
+                      boxShadow: canSubmit && !submitting ? "0 6px 24px rgba(31, 63, 191,0.25)" : "none",
                     }}
                   >
                     {submitting ? f.sending : f.submit}

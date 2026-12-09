@@ -213,7 +213,7 @@
         }
         .rb-scard:hover {
           border-color: var(--navy);
-          box-shadow: 0 4px 20px rgba(10,31,92,0.1);
+          box-shadow: 0 4px 20px rgba(31, 63, 191,0.1);
           transform: translateY(-1px);
         }
         .rb-scard.active {
@@ -395,7 +395,7 @@
           background: #fff;
           border: 1px solid var(--border);
           border-radius: 12px;
-          box-shadow: 0 8px 28px rgba(10,31,92,0.14);
+          box-shadow: 0 8px 28px rgba(31, 63, 191,0.14);
           padding: 8px;
         }
         .rb-sdd-menu-budget { width: 280px; padding: 16px; }
@@ -524,7 +524,7 @@
           background: #fff;
           border: 2.5px solid var(--navy);
           cursor: grab;
-          box-shadow: 0 1px 4px rgba(10,31,92,0.25);
+          box-shadow: 0 1px 4px rgba(31, 63, 191,0.25);
         }
         .rb-srange input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; }
         .rb-srange input[type="range"]::-moz-range-thumb {
@@ -534,7 +534,7 @@
           background: #fff;
           border: 2.5px solid var(--navy);
           cursor: grab;
-          box-shadow: 0 1px 4px rgba(10,31,92,0.25);
+          box-shadow: 0 1px 4px rgba(31, 63, 191,0.25);
         }
         .rb-srange input[type="range"]::-moz-range-track { background: none; }
 
@@ -698,7 +698,7 @@
           font-size: 14px;
           font-weight: 700;
           cursor: pointer;
-          box-shadow: 0 4px 16px rgba(10, 31, 92, 0.3);
+          box-shadow: 0 4px 16px rgba(31, 63, 191, 0.3);
         }
         .rb-sview-toggle:active { transform: translateX(-50%) scale(0.97); }
 
