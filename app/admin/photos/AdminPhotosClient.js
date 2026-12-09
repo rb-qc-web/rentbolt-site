@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
+import AdminRestoring from "@/app/admin/AdminRestoring";
 
 const NAVY = "#1F3FBF";
 const GOLD = "#C9A84C";
@@ -9,6 +10,9 @@ const GOLD = "#C9A84C";
 export default function AdminPhotosClient() {
   const [pw, setPw] = useState("");
   const [authed, setAuthed] = useState(false);
+  // True until a remembered sign-in has been checked, so the password form
+  // does not flash up for someone who is already signed in.
+  const [restoring, setRestoring] = useState(true);
   const [authError, setAuthError] = useState("");
 
   const [buildings, setBuildings] = useState([]);
@@ -72,7 +76,8 @@ export default function AdminPhotosClient() {
 
   useEffect(() => {
     const saved = adminStore.getItem("rb_admin_pw");
-    if (saved) { setPw(saved); loadBuildings(saved); }
+    if (saved) { setPw(saved); Promise.resolve(loadBuildings(saved)).finally(() => setRestoring(false)); }
+    else setRestoring(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -222,6 +227,7 @@ export default function AdminPhotosClient() {
   }, [toast]);
 
   // ---------- Login ----------
+  if (restoring) return <AdminRestoring />;
   if (!authed) {
     return (
       <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", background: "#F7F8FA", fontFamily: "system-ui, sans-serif" }}>

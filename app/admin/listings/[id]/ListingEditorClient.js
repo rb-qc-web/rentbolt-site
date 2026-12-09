@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
+import AdminRestoring from "@/app/admin/AdminRestoring";
 
 const NAVY = "#1F3FBF";
 const PW_KEY = "rb_admin_pw";
@@ -14,6 +15,9 @@ const UNIT_SUGGESTIONS = ["Studio", "1 Bedroom", "1 Bedroom + Den", "2 Bedrooms"
 export default function ListingEditorClient({ id }) {
   const [pw, setPw] = useState("");
   const [authed, setAuthed] = useState(false);
+  // True until a remembered sign-in has been checked, so the password form
+  // does not flash up for someone who is already signed in.
+  const [restoring, setRestoring] = useState(true);
   const [error, setError] = useState("");
   const [toast, setToast] = useState(null);
   const [listing, setListing] = useState(null);
@@ -47,7 +51,8 @@ export default function ListingEditorClient({ id }) {
 
   useEffect(() => {
     const saved = adminStore.getItem(PW_KEY);
-    if (saved) { setPw(saved); load(saved); }
+    if (saved) { setPw(saved); Promise.resolve(load(saved)).finally(() => setRestoring(false)); }
+    else setRestoring(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -156,6 +161,7 @@ export default function ListingEditorClient({ id }) {
     !== JSON.stringify(listing.units.map(u => ({ type: u.type, price: u.price ?? null })));
 
   // ---- render ----
+  if (restoring) return <AdminRestoring />;
   if (!authed) {
     return (
       <main style={S.gate}>

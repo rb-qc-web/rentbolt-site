@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
+import AdminRestoring from "@/app/admin/AdminRestoring";
 
 const NAVY = "#1F3FBF";
 const PW_KEY = "rb_admin_pw";
@@ -27,6 +28,9 @@ const VIEWS = [
 export default function AdminListingsClient() {
   const [pw, setPw] = useState("");
   const [authed, setAuthed] = useState(false);
+  // True until a remembered sign-in has been checked, so the password form
+  // does not flash up for someone who is already signed in.
+  const [restoring, setRestoring] = useState(true);
   const [authError, setAuthError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -79,7 +83,8 @@ export default function AdminListingsClient() {
     const v = new URLSearchParams(window.location.search).get("view");
     if (VIEWS.some(([k]) => k === v)) setView(v);
     const saved = adminStore.getItem(PW_KEY);
-    if (saved) { setPw(saved); load(saved); }
+    if (saved) { setPw(saved); Promise.resolve(load(saved)).finally(() => setRestoring(false)); }
+    else setRestoring(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -134,6 +139,7 @@ export default function AdminListingsClient() {
     });
   }, [buildings, query, view]);
 
+  if (restoring) return <AdminRestoring />;
   if (!authed) {
     return (
       <main style={S.gate}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
+import AdminRestoring from "@/app/admin/AdminRestoring";
 
 const NAVY = "#1F3FBF";
 const PW_KEY = "rb_admin_pw";
@@ -32,6 +33,9 @@ const TOOLS = [
 export default function AdminHomeClient() {
   const [pw, setPw] = useState("");
   const [authed, setAuthed] = useState(false);
+  // True until a remembered sign-in has been checked, so the password form
+  // does not flash up for someone who is already signed in.
+  const [restoring, setRestoring] = useState(true);
   const [authError, setAuthError] = useState("");
   const [checking, setChecking] = useState(false);
   const [stats, setStats] = useState(null);
@@ -103,8 +107,9 @@ export default function AdminHomeClient() {
     const saved = adminStore.getItem(PW_KEY);
     if (saved) {
       setPw(saved);
-      verify(saved);
+      Promise.resolve(verify(saved)).finally(() => setRestoring(false));
     }
+    else setRestoring(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -113,6 +118,7 @@ export default function AdminHomeClient() {
     if (await verify(pw)) adminStore.setItem(PW_KEY, pw);
   }
 
+  if (restoring) return <AdminRestoring />;
   if (!authed) {
     return (
       <main style={S.gate}>
