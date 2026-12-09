@@ -265,7 +265,7 @@ export default function LandlordsPage() {
 
       {/* ── STATS ── */}
       <section style={{ background: "#fff", borderBottom: `1px solid ${border}`, padding: "44px 32px" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 0, textAlign: "center" }} className="lp-grid-4">
+        <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: `repeat(${p.stats.length}, 1fr)`, gap: 0, textAlign: "center" }} className="lp-grid-4">
           {p.stats.map((s, i) => (
             <div key={s.label} style={{ padding: "0 24px", borderRight: i < p.stats.length - 1 ? `1px solid ${border}` : "none" }}>
               <div style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 800, color: navy, letterSpacing: "-1px", lineHeight: 1 }}>{s.value}</div>

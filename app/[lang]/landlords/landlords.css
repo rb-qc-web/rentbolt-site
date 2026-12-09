@@ -36,6 +36,13 @@
   .lp-grid-4 > div:nth-child(odd) {
     border-right: 1px solid #E8EBF0 !important;
   }
+  /* An odd count (three figures) leaves the last one alone on its row:
+     give it the full width, centred, with no stray divider. */
+  .lp-grid-4 > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-right: none !important;
+    border-bottom: none;
+  }
   .lp-grid-steps {
     grid-template-columns: 1fr 1fr !important;
     gap: 32px !important;
@@ -57,6 +64,8 @@
   .lp-grid-4 {
     grid-template-columns: 1fr !important;
   }
+  /* One column: no side dividers. */
+  .lp-grid-4 > div:nth-child(odd) { border-right: none !important; }
   .lp-grid-steps {
     grid-template-columns: 1fr !important;
   }
