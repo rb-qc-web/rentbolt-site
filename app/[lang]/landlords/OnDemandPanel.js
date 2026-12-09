@@ -13,9 +13,9 @@ import { useT } from "@/lib/i18n/LangContext";
 // already makes elsewhere (first referral in 11–14 days on average).
 
 const ROWS = [
-  { name: "Maple Court", city: "Montréal", area: "Plateau", vacant: 8, dom: 45 },
-  { name: "Riverside Lofts", city: "Ottawa", area: "Centretown", vacant: 11, dom: 38 },
-  { name: "The Davisville", city: "Toronto", area: "Midtown", vacant: 4, dom: 27, active: true },
+  { name: "Maple Court", city: "Montréal", area: "Plateau", vacant: 8 },
+  { name: "Riverside Lofts", city: "Ottawa", area: "Centretown", vacant: 11 },
+  { name: "The Davisville", city: "Toronto", area: "Midtown", vacant: 4, active: true },
 ];
 
 export default function OnDemandPanel() {
@@ -47,7 +47,7 @@ export default function OnDemandPanel() {
           </div>
 
           <div className="od-cols" aria-hidden="true">
-            <span>{o.colBuilding}</span><span>{o.colVacant}</span><span>{o.colDom}</span><span>{o.colStatus}</span><span />
+            <span>{o.colBuilding}</span><span>{o.colVacant}</span><span>{o.colStatus}</span><span />
           </div>
 
           {ROWS.map((r, i) => {
@@ -62,7 +62,6 @@ export default function OnDemandPanel() {
                   </div>
                 </div>
                 <div className="od-metric"><span className="od-mlabel">{o.colVacant}</span><strong>{r.vacant}</strong></div>
-                <div className="od-metric"><span className="od-mlabel">{o.colDom}</span><strong>{o.days(r.dom)}</strong></div>
                 <div className="od-status">
                   {on
                     ? <><span className="od-pill on"><span className="od-dot" />{o.live}</span><span className="od-sub">{o.liveSub}</span></>
