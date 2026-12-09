@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Zap, BadgeCheck, Clock, HandCoins, BarChart3, Globe, Megaphone, Handshake, Phone, Mail, Check } from "lucide-react";
 import "./landlords.css";
 import { meta } from "@/lib/brand";
 import { submitLead } from "@/lib/submitLead";
@@ -19,8 +20,10 @@ const textMute = "#8B92A5";
 
 // The words for every list on this page live in the dictionaries
 // (partners.*), in the same order as the icons and step numbers here.
-const WHY_ICONS = ["⚡", "✅", "💸", "🌍", "📢", "🤝"];
-const HERO_ICONS = ["⚡", "✅", "🕐", "💸", "📊"];
+// Line icons (lucide), in the order of the wording in lib/i18n: the five hero
+// points, then the six reasons partners choose us.
+const HERO_ICONS = [Zap, BadgeCheck, Clock, HandCoins, BarChart3];
+const WHY_ICONS = [Zap, BadgeCheck, HandCoins, Globe, Megaphone, Handshake];
 const STEP_NUMBERS = ["01", "02", "03", "04"];
 
 // Who they are, not how many doors they have. Unit count is a question for the
@@ -105,8 +108,8 @@ function PartnershipForm() {
       <div style={{ textAlign: "center", padding: "48px 32px", display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
         <div style={{
           width: 64, height: 64, borderRadius: "50%", background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)`,
-          display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, color: gold,
-        }}>✓</div>
+          display: "flex", alignItems: "center", justifyContent: "center", color: gold,
+        }}><Check size={30} strokeWidth={2.5} aria-hidden="true" /></div>
         <h3 style={{ fontSize: 20, fontWeight: 800, color: navy, margin: 0 }}>{p.doneTitle}</h3>
         <p style={{ fontSize: 14, color: textMid, margin: 0, lineHeight: 1.6 }}>{p.doneText}</p>
       </div>
@@ -251,7 +254,7 @@ export default function LandlordsPage() {
                 display: "flex", alignItems: "flex-start", gap: 14,
                 padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.07)",
               }}>
-                <span style={{ fontSize: 18, flexShrink: 0, marginTop: 1 }}>{item.icon}</span>
+                {item.icon && <item.icon size={18} strokeWidth={2} color={gold} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />}
                 <span style={{ fontSize: 14, fontWeight: 500, color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>{item.text}</span>
               </div>
             ))}
@@ -290,8 +293,8 @@ export default function LandlordsPage() {
                   <span style={{
                     width: 22, height: 22, borderRadius: "50%", background: "rgba(201,168,76,0.15)",
                     display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 11, flexShrink: 0, color: gold, fontWeight: 700,
-                  }}>✓</span>
+                    flexShrink: 0, color: gold,
+                  }}><Check size={13} strokeWidth={3} aria-hidden="true" /></span>
                   <span style={{ fontSize: 14, fontWeight: 600, color: navy }}>{c}</span>
                 </div>
               ))}
@@ -314,8 +317,8 @@ export default function LandlordsPage() {
                   width: 18, height: 18, flexShrink: 0, borderRadius: "50%",
                   background: "rgba(226,200,126,0.14)", color: gold,
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 10, fontWeight: 800, lineHeight: 1,
-                }}>✓</span>
+                  lineHeight: 1,
+                }}><Check size={11} strokeWidth={3} /></span>
                 <span style={{ fontWeight: 600, fontSize: 14 }}>{item}</span>
               </div>
             ))}
@@ -338,7 +341,14 @@ export default function LandlordsPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
             {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).map(item => (
               <div key={item.title} style={{ background: bg, borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
-                <div style={{ fontSize: 28, marginBottom: 14 }}>{item.icon}</div>
+                {item.icon && (
+                  <div style={{
+                    width: 44, height: 44, borderRadius: 12, marginBottom: 16,
+                    background: navy, display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    <item.icon size={22} strokeWidth={2} color={gold} aria-hidden="true" />
+                  </div>
+                )}
                 <h3 style={{ fontSize: 15, fontWeight: 800, color: navy, margin: "0 0 10px", lineHeight: 1.3 }}>{item.title}</h3>
                 <p style={{ fontSize: 13, color: textMid, lineHeight: 1.65, margin: 0 }}>{item.desc}</p>
               </div>
@@ -417,13 +427,13 @@ export default function LandlordsPage() {
               background: gold, color: navy, padding: "13px 24px",
               borderRadius: 12, fontWeight: 800, fontSize: 14, textDecoration: "none",
               boxShadow: "0 4px 16px rgba(201,168,76,0.3)", marginBottom: 32,
-            }}>{p.talkCall}</a>
+            }}><Phone size={16} strokeWidth={2.25} aria-hidden="true" />{p.talkCall}</a>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <a href={`tel:${meta.phone}`} style={{ fontSize: 14, color: textMid, textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ color: gold }}>📱</span> {meta.phone}
+                <Phone size={16} color={gold} aria-hidden="true" /> {meta.phone}
               </a>
               <a href={`mailto:${meta.emailPublic}`} style={{ fontSize: 14, color: textMid, textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ color: gold }}>✉️</span> {meta.emailPublic}
+                <Mail size={16} color={gold} aria-hidden="true" /> {meta.emailPublic}
               </a>
             </div>
           </div>
