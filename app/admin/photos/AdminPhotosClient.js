@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
 
-const NAVY = "#0A1F5C";
+const NAVY = "#1F3FBF";
 const GOLD = "#C9A84C";
 
 export default function AdminPhotosClient() {
@@ -225,7 +225,7 @@ export default function AdminPhotosClient() {
   if (!authed) {
     return (
       <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", background: "#F7F8FA", fontFamily: "system-ui, sans-serif" }}>
-        <form onSubmit={handleLogin} style={{ background: "#fff", padding: 32, borderRadius: 16, width: 340, boxShadow: "0 4px 24px rgba(10,31,92,0.08)" }}>
+        <form onSubmit={handleLogin} style={{ background: "#fff", padding: 32, borderRadius: 16, width: 340, boxShadow: "0 4px 24px rgba(31, 63, 191,0.08)" }}>
           <h1 style={{ margin: "0 0 4px", fontSize: 20, color: NAVY }}>RentBolt Admin</h1>
           <p style={{ margin: "0 0 20px", fontSize: 13, color: "#8B92A5" }}>Photo upload</p>
           <input

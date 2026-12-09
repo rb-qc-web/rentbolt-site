@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
 
-const NAVY = "#0A1F5C";
+const NAVY = "#1F3FBF";
 const PW_KEY = "rb_admin_pw";
 
 const TOOLS = [
@@ -220,7 +220,7 @@ const S = {
   gateCard: {
     width: "100%", maxWidth: 380, background: "#fff", border: "1px solid #E2E8F0",
     borderRadius: 14, padding: 28, display: "grid", gap: 12,
-    boxShadow: "0 1px 3px rgba(10,31,92,.06)",
+    boxShadow: "0 1px 3px rgba(31, 63, 191,.06)",
   },
   gateTitle: { fontSize: 20, fontWeight: 700, color: NAVY },
   gateBlurb: { margin: 0, fontSize: 13, lineHeight: 1.5, color: "#64748B" },

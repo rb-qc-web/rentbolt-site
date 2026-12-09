@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
 
-const NAVY = "#0A1F5C";
+const NAVY = "#1F3FBF";
 const PW_KEY = "rb_admin_pw";
 const MAX_BYTES = 10 * 1024 * 1024;
 const UNSUPPORTED = /\.(heic|heif|tiff?|bmp|avif)$/i;

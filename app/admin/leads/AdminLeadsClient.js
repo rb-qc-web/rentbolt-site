@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminStore } from "@/lib/adminSession";
 
-const NAVY = "#0A1F5C";
+const NAVY = "#1F3FBF";
 
 const KIND_LABELS = {
   tenant: "Find a place",
@@ -148,7 +148,7 @@ export default function AdminLeadsClient() {
   if (!authed) {
     return (
       <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", background: "#F7F8FA", fontFamily: "system-ui, sans-serif" }}>
-        <form onSubmit={handleLogin} style={{ background: "#fff", padding: 32, borderRadius: 16, width: 340, boxShadow: "0 4px 24px rgba(10,31,92,0.08)" }}>
+        <form onSubmit={handleLogin} style={{ background: "#fff", padding: 32, borderRadius: 16, width: 340, boxShadow: "0 4px 24px rgba(31, 63, 191,0.08)" }}>
           <h1 style={{ margin: "0 0 4px", fontSize: 20, color: NAVY }}>RentBolt Admin</h1>
           <p style={{ margin: "0 0 20px", fontSize: 13, color: "#8B92A5" }}>Leads</p>
           <input
@@ -235,7 +235,7 @@ export default function AdminLeadsClient() {
               const isOpen = openId === l.id;
               const failed = l.delivery?.state === "failed";
               return (
-                <div key={l.id || l.createdAt} style={{ background: "#fff", borderRadius: 14, boxShadow: "0 1px 3px rgba(10,31,92,0.06)", overflow: "hidden" }}>
+                <div key={l.id || l.createdAt} style={{ background: "#fff", borderRadius: 14, boxShadow: "0 1px 3px rgba(31, 63, 191,0.06)", overflow: "hidden" }}>
                   <button
                     onClick={() => setOpenId(isOpen ? null : l.id)}
                     style={{
