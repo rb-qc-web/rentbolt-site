@@ -230,6 +230,18 @@ button { font-family: inherit; cursor: pointer; }
   cursor: pointer;
 }
 .rb-search-field:hover { background: var(--bg-soft); }
+/* Four-field version: city, bedrooms, budget, move-in, then the button. */
+.rb-search-4 { grid-template-columns: 1.3fr 1fr 1fr 1fr auto; gap: 0; }
+.rb-search-4 .rb-search-field { min-width: 0; border-right: 1px solid var(--border); border-radius: 0; }
+.rb-search-4 .rb-search-field:nth-child(4) { border-right: 0; }
+.rb-search-4 .rb-search-field:first-child { border-radius: 8px 0 0 8px; }
+.rb-search-4 .rb-search-field select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.rb-search-4 .rb-search-btn { margin-left: 6px; }
+@media (max-width: 1100px) {
+  .rb-search-4 { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .rb-search-4 .rb-search-field { border-right: 0; border-radius: 8px; background: var(--bg-soft); }
+  .rb-search-4 .rb-search-btn { grid-column: 1 / -1; margin: 4px 0 0; width: 100%; }
+}
 .rb-search-field label {
   font-size: 11px;
   font-weight: 600;
@@ -1238,3 +1250,13 @@ button { font-family: inherit; cursor: pointer; }
 }
 .rb-flinks .rb-lang-footer a { color: inherit; }
 .rb-flinks .rb-lang-footer a.active { color: var(--gold-bright); }
+
+/* Four-field home search on a phone: two by two rather than four stacked
+   rows, so the button stays on the first screen. Later in the file than the
+   phone rule that makes .rb-search a single column, and more specific. */
+@media (max-width: 768px) {
+  .rb-search.rb-search-4 { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .rb-search-4 .rb-search-field { padding: 8px 12px; }
+  .rb-search-4 .rb-search-field label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rb-search-4 .rb-search-btn { height: 52px; }
+}

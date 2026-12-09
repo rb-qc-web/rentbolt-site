@@ -39,8 +39,6 @@ const CITY_FILTERS = ["All cities", ...CITY_NAMES];
 // not a new page, and pushing would make Back step through every tweak.
 const LAST_CITY_KEY = "rentbolt:lastCity";
 
-const readParams = () =>
-  typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search);
 
 // "|" rather than "," because some labels contain commas.
 const listParam = (p, key) => {
@@ -195,7 +193,12 @@ function CheckMenu({ label, icon, options, picks, setPicks, open, onToggle }) {
   );
 }
 
-export default function SearchClient({ buildings, totalCount }) {
+export default function SearchClient({ buildings, totalCount, initialQuery = "" }) {
+  // Filters are restored from the query string the SERVER saw, not from
+  // window.location: the first render must be identical on server and
+  // client, or React throws the page away and re-renders it (error #418) —
+  // which happened on every search link that carried filters.
+  const initialParams = useMemo(() => new URLSearchParams(initialQuery), [initialQuery]);
   const searchParams = useSearchParams();
   const lang = useLang();
   const t = useT();
@@ -206,22 +209,24 @@ export default function SearchClient({ buildings, totalCount }) {
   // A link's ?city= wins; otherwise reopen on whatever city was last used,
   // because people work one market at a time and resetting to All cities on
   // every refresh threw that away.
-  const [city, setCity] = useState(() => readParams().get("city") || readLastCity() || "All cities");
+  // The last city used is in localStorage, which the server cannot see, so it
+  // is applied just after the first render (below) rather than in here.
+  const [city, setCity] = useState(() => initialParams.get("city") || "All cities");
   const [bed, setBed] = useState(() => {
-    const n = parseInt(readParams().get("beds") ?? "", 10);
+    const n = parseInt(initialParams.get("beds") ?? "", 10);
     return [0, 1, 2, 3].includes(n) ? n : -1;
   });
-  const [hood, setHood] = useState(() => readParams().get("hood") || "All neighbourhoods");
+  const [hood, setHood] = useState(() => initialParams.get("hood") || "All neighbourhoods");
   const [priceRange, setPriceRange] = useState(() => {   // null = untouched
-    const p = readParams();
+    const p = initialParams;
     const lo = parseInt(p.get("min") ?? "", 10);
     const hi = parseInt(p.get("max") ?? "", 10);
     return Number.isFinite(lo) && Number.isFinite(hi) && hi > lo ? [lo, hi] : null;
   });
-  const [amenityPicks, setAmenityPicks] = useState(() => listParam(readParams(), "amenities"));
-  const [inclusionPicks, setInclusionPicks] = useState(() => listParam(readParams(), "inclusions"));
-  const [petsOnly, setPetsOnly] = useState(() => readParams().get("pets") === "1");
-  const [parkingOnly, setParkingOnly] = useState(() => readParams().get("parking") === "1");
+  const [amenityPicks, setAmenityPicks] = useState(() => listParam(initialParams, "amenities"));
+  const [inclusionPicks, setInclusionPicks] = useState(() => listParam(initialParams, "inclusions"));
+  const [petsOnly, setPetsOnly] = useState(() => initialParams.get("pets") === "1");
+  const [parkingOnly, setParkingOnly] = useState(() => initialParams.get("parking") === "1");
   // The extra filters are open by default: they are the useful ones, and a
   // renter who never presses "Filters" never discovers them.
   const [panelOpen, setPanelOpen] = useState(true);
@@ -239,7 +244,7 @@ export default function SearchClient({ buildings, totalCount }) {
   // the window width during render would not match the server-rendered HTML.
   const [panelTouched, setPanelTouched] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
-  const [search, setSearch] = useState(() => readParams().get("q") || "");
+  const [search, setSearch] = useState(() => initialParams.get("q") || "");
   // Guards the city-change resets below so a restored search survives mount.
   const firstRun = useRef(true);
   const [activeId, setActiveId] = useState(null);
@@ -314,14 +319,31 @@ export default function SearchClient({ buildings, totalCount }) {
 
   // Untouched means "no filter", so the range follows the data as the city
   // changes instead of stranding the handles at another market's numbers.
-  const price = priceRange || (priceBounds ? [priceBounds.lo, priceBounds.hi] : [0, 0]);
+  // A range from a link can run past what is listed ("up to $2,000" arrives as
+  // 0–2000 from the home search); clamp it so the handles sit on the track.
+  const price = priceRange
+    ? (priceBounds
+        ? [Math.max(priceRange[0], priceBounds.lo), Math.min(priceRange[1], priceBounds.hi)]
+        : priceRange)
+    : (priceBounds ? [priceBounds.lo, priceBounds.hi] : [0, 0]);
   const priceTouched = Boolean(
     priceRange && priceBounds && (priceRange[0] > priceBounds.lo || priceRange[1] < priceBounds.hi)
   );
 
+  // Reopen on the last city used when the link names none. Not a change the
+  // visitor made, so it must not clear the other filters the link restored.
+  const restoringCity = useRef(false);
+  useEffect(() => {
+    if (initialParams.get("city")) return;
+    const last = readLastCity();
+    if (last && last !== "All cities") { restoringCity.current = true; setCity(last); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Anything picked in one city may not exist in the next, so clear on change.
   useEffect(() => {
     if (firstRun.current) return;   // keep whatever the URL restored
+    if (restoringCity.current) { restoringCity.current = false; return; }
     setAmenityPicks([]); setInclusionPicks([]); setPetsOnly(false); setPriceRange(null);
     setParkingOnly(false);
   }, [city]);

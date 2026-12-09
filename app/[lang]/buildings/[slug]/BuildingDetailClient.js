@@ -1,6 +1,7 @@
 "use client";
 
 import "./detail.css";
+import { readMoveIn } from "@/lib/moveIn";
 
 import { useEffect, useState } from "react";
 import FavouriteButton from "@/app/components/FavouriteButton";
@@ -160,6 +161,11 @@ export default function BuildingDetailClient({ building }) {
   const [form, setForm] = useState({
     name: "", email: "", phone: "", visitType: "in-person", moveIn: "", message: ""
   });
+  // A move-in date picked in the home search fills the field; they can change it.
+  useEffect(() => {
+    const d = readMoveIn();
+    if (d) setForm(f => (f.moveIn ? f : { ...f, moveIn: d }));
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");

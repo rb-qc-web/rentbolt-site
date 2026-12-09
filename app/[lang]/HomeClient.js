@@ -8,6 +8,22 @@ import { CITY_NAMES, CITY_PAGES } from "@/lib/cityContent";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
 import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
 import { num, money, bedsLong, tagLabel } from "@/lib/i18n/format";
+import { LOCALE_TAGS } from "@/lib/i18n/config";
+import { MOVE_IN_KEY } from "@/lib/moveIn";
+
+const BUDGETS = [1500, 2000, 2500, 3000, 4000];
+
+/** The 1st of each of the next 12 months, e.g. { value: "2027-07-01", month: "July" }. */
+function nextMonths(lang) {
+  const fmt = new Intl.DateTimeFormat(LOCALE_TAGS[lang] || "en-CA", { month: "long", timeZone: "UTC" });
+  const now = new Date();
+  const out = [];
+  for (let i = 1; i <= 12; i++) {
+    const d = new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1));
+    out.push({ value: d.toISOString().slice(0, 10), month: fmt.format(d) });
+  }
+  return out;
+}
 
 function Bolt() {
   return (
@@ -65,6 +81,10 @@ export default function HomeClient({ buildings = [], cities = [] }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [openStep, setOpenStep] = useState(null);
+  // Built after mount: "next 12 months" depends on today's date, and the
+  // server's clock and time zone are not the visitor's.
+  const [moveInMonths, setMoveInMonths] = useState([]);
+  useEffect(() => { setMoveInMonths(nextMonths(lang)); }, [lang]);
   // Brand hero image. Deliberately a styled lifestyle shot rather than a real
   // listing — it sets the tone, it is not presented as a specific unit.
   const heroPhotos = ["/hero-apartment.jpg"];
@@ -107,18 +127,53 @@ export default function HomeClient({ buildings = [], cities = [] }) {
             {h.heroDesc}
           </p>
 
-          <form className="rb-search" onSubmit={(e) => {
+          <form className="rb-search rb-search-4" onSubmit={(e) => {
             e.preventDefault();
-            const city = e.target.city.value;
-            window.location.href = city ? `${lp("/search")}?city=${encodeURIComponent(city)}` : lp("/search");
+            const f = e.target;
+            const q = new URLSearchParams();
+            if (f.city.value) q.set("city", f.city.value);
+            if (f.beds.value !== "") q.set("beds", f.beds.value);
+            // The search page reads a range; "up to" is a range from zero.
+            if (f.budget.value) { q.set("min", "0"); q.set("max", f.budget.value); }
+            // No listing carries an availability date, so the move-in date
+            // filters nothing: it is remembered and pre-fills the visit and
+            // find-a-place forms, where the team does use it.
+            try {
+              if (f.movein.value) localStorage.setItem(MOVE_IN_KEY, f.movein.value);
+              else localStorage.removeItem(MOVE_IN_KEY);
+            } catch { /* storage blocked: the date is simply not carried */ }
+            const qs = q.toString();
+            window.location.href = qs ? `${lp("/search")}?${qs}` : lp("/search");
           }}>
             <div className="rb-search-field">
-              <label>{h.cityLabel}</label>
-              <select name="city">
+              <label htmlFor="hs-city">{h.cityLabel}</label>
+              <select name="city" id="hs-city">
                 <option value="">{t.cities.all}</option>
 
                 {/* value is the data city, label is what people read */
                  CITY_PAGES.map(c => <option key={c.slug} value={c.city}>{t.cities[c.city] || c.display}</option>)}
+              </select>
+            </div>
+            <div className="rb-search-field">
+              <label htmlFor="hs-beds">{h.bedsLabel}</label>
+              <select name="beds" id="hs-beds" defaultValue="">
+                <option value="">{h.anyBeds}</option>
+                <option value="0">{t.units.studio}</option>
+                {[1, 2, 3].map(n => <option key={n} value={n}>{h.bedOption(n)}</option>)}
+              </select>
+            </div>
+            <div className="rb-search-field">
+              <label htmlFor="hs-budget">{h.budgetLabel}</label>
+              <select name="budget" id="hs-budget" defaultValue="">
+                <option value="">{h.anyBudget}</option>
+                {BUDGETS.map(n => <option key={n} value={n}>{h.upTo(money(lang, n))}</option>)}
+              </select>
+            </div>
+            <div className="rb-search-field">
+              <label htmlFor="hs-movein">{h.moveInLabel}</label>
+              <select name="movein" id="hs-movein" defaultValue="">
+                <option value="">{h.anyTime}</option>
+                {moveInMonths.map(m => <option key={m.value} value={m.value}>{h.firstOf(m.month)}</option>)}
               </select>
             </div>
             <button className="rb-search-btn" type="submit">{h.startSearch}</button>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readMoveIn } from "@/lib/moveIn";
 import { brand } from "@/lib/brand";
 import { submitLead } from "@/lib/submitLead";
 import { CITY_PAGES } from "@/lib/cityContent";
@@ -181,6 +182,11 @@ const inputStyle = {
 export default function FindAPlaceClient() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [form, setForm] = useState(INITIAL);
+  // A move-in date picked in the home search fills the field; they can change it.
+  useEffect(() => {
+    const d = readMoveIn();
+    if (d) setForm(f => (f.moveInDate ? f : { ...f, moveInDate: d }));
+  }, []);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");

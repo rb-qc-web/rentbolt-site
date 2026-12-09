@@ -20,13 +20,21 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default async function SearchPage({ params }) {
+function toQuery(sp) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp || {})) {
+    if (Array.isArray(v)) v.forEach(x => q.append(k, x)); else if (v != null) q.set(k, v);
+  }
+  return q.toString();
+}
+
+export default async function SearchPage({ params, searchParams }) {
   const buildings = localizeBuildings(params.lang, await fetchBuildings());
   // Only buildings with valid coordinates can render on the map
   const mappable = buildings.filter(b => b.lat && b.lng && b.lat !== 0 && b.lng !== 0);
   return (
     <Suspense fallback={null}>
-      <SearchClient buildings={mappable} totalCount={buildings.length} />
+      <SearchClient buildings={mappable} totalCount={buildings.length} initialQuery={toQuery(searchParams)} />
     </Suspense>
   );
 }
