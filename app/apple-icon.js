@@ -20,20 +20,9 @@ export default function AppleIcon() {
       >
         {/* Inline SVG rather than a font glyph: ImageResponse ships no fonts by
             default, and a missing font renders as blank boxes. */}
-        <svg width="110" height="126" viewBox="0 0 28 32" fill="none">
-          <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#E2C87E" />
-              <stop offset="100%" stopColor="#C9A84C" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M16.5 1L3 18H12.5L10.5 31L25 13H15L16.5 1Z"
-            fill="url(#g)"
-            stroke="#B8972F"
-            strokeWidth="0.5"
-            strokeLinejoin="round"
-          />
+        <svg width="88" height="124" viewBox="308 202 279 394">
+          <polygon points="488,202 308,432 431,432 463,361" fill="#F9CB2E" />
+          <polygon points="587,359 464,357 431,433 391,596" fill="#E9A520" />
         </svg>
       </div>
     ),

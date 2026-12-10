@@ -19,18 +19,22 @@ import { LOCALES, LOCALE_NAMES, LOCALE_SHORT, LOCALE_TAGS, switchLocalePath } fr
 // The homepage variant is transparent so the navy hero shows through; that is
 // the only intended difference.
 
+// The RentBolt mark: a two-tone bolt, traced from the brand logo file. Drawn
+// as shapes (not an image) so it stays sharp at every size.
 function Bolt() {
   return (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M13 2L4.5 13.5H11L10 22L19.5 10H13L13 2Z" fill="url(#chrome-bolt)" stroke="url(#chrome-bolt)" strokeLinejoin="round" strokeWidth="0.5"/>
-      <defs>
-        <linearGradient id="chrome-bolt" x1="0" y1="0" x2="24" y2="24">
-          <stop offset="0%" stopColor="#E2C87E"/>
-          <stop offset="100%" stopColor="#C9A84C"/>
-        </linearGradient>
-      </defs>
+    <svg viewBox="308 202 279 394" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="488,202 308,432 431,432 463,361" fill="#F9CB2E" />
+      <polygon points="587,359 464,357 431,433 391,596" fill="#E9A520" />
     </svg>
   );
+}
+
+// "RENTBOLT" in the brand lettering. The letters are a transparent cut-out
+// painted with the current text colour, so the same wordmark reads white over
+// the hero photo and blue once the header turns white on scroll.
+function Wordmark() {
+  return <span className="rb-wordmark" role="img" aria-label="RentBolt" />;
 }
 
 /** One nav, in one order, everywhere. Labels come from the dictionary. */
@@ -101,7 +105,7 @@ export function SiteHeader({ variant = "solid" }) {
           full-height flex layout where a fixed bar would overlay the filters
           and break the map's height. */}
       <header className={`rb-header${scrolled ? " scrolled" : ""}${variant === "static" ? " rb-header-static" : ""}`}>
-        <a href={lp("/")} className="rb-logo"><Bolt /> RentBolt</a>
+        <a href={lp("/")} className="rb-logo"><Bolt /><Wordmark /></a>
         <nav className="rb-nav">
           {NAV.map(n => <a key={n.href} href={lp(n.href)}>{t.nav[n.key]}</a>)}
           <SavedNavLink />
@@ -137,7 +141,7 @@ export function SiteFooter() {
     <footer className="rb-footer">
       <div className="rb-fgrid">
         <div className="rb-fbrand">
-          <a href={lp("/")} className="rb-logo"><Bolt /> RentBolt</a>
+          <a href={lp("/")} className="rb-logo"><Bolt /><Wordmark /></a>
           <p className="rb-fdesc">{f.blurb}</p>
         </div>
         <div className="rb-fcol">

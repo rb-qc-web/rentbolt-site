@@ -55,14 +55,22 @@ button { font-family: inherit; cursor: pointer; }
   padding: 14px 48px;
 }
 .rb-logo {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 12px;
   color: var(--white);
   font-size: 22px; font-weight: 800;
   letter-spacing: -0.02em;
   transition: color 0.3s;
 }
 .rb-header.scrolled .rb-logo { color: var(--navy); }
-.rb-logo svg { width: 28px; height: 28px; }
+.rb-logo svg { height: 34px; width: auto; flex-shrink: 0; }
+.rb-wordmark {
+  display: block; height: 16px; aspect-ratio: 1811 / 194;
+  background-color: currentColor;
+  -webkit-mask: url(/brand/rentbolt-wordmark.png) center / contain no-repeat;
+          mask: url(/brand/rentbolt-wordmark.png) center / contain no-repeat;
+}
+.rb-fbrand .rb-wordmark { height: 18px; }
+.rb-fbrand .rb-logo svg { height: 38px; }
 .rb-nav { display: flex; gap: 8px; align-items: center; }
 .rb-nav a {
   color: rgba(255,255,255,0.9);
