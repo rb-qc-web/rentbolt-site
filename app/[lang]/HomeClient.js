@@ -8,10 +8,7 @@ import { CITY_NAMES, CITY_PAGES } from "@/lib/cityContent";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
 import { useLang, useT, useLocalePath } from "@/lib/i18n/LangContext";
 import { num, money, bedsLong, tagLabel } from "@/lib/i18n/format";
-import { LOCALE_TAGS } from "@/lib/i18n/config";
-import { MOVE_IN_KEY } from "@/lib/moveIn";
 
-const BUDGETS = [1500, 2000, 2500, 3000, 4000];
 
 
 function Bolt() {
@@ -70,12 +67,6 @@ export default function HomeClient({ buildings = [], cities = [] }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [openStep, setOpenStep] = useState(null);
-  // Set after mount: "today" is the visitor's date, not the server's.
-  const [today, setToday] = useState("");
-  useEffect(() => {
-    const d = new Date();
-    setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
-  }, []);
   // Brand hero image. Deliberately a styled lifestyle shot rather than a real
   // listing — it sets the tone, it is not presented as a specific unit.
   const heroPhotos = ["/hero-apartment.jpg"];
@@ -118,21 +109,12 @@ export default function HomeClient({ buildings = [], cities = [] }) {
             {h.heroDesc}
           </p>
 
-          <form className="rb-search rb-search-4" onSubmit={(e) => {
+          <form className="rb-search rb-search-4 rb-search-2" onSubmit={(e) => {
             e.preventDefault();
             const f = e.target;
             const q = new URLSearchParams();
             if (f.city.value) q.set("city", f.city.value);
             if (f.beds.value !== "") q.set("beds", f.beds.value);
-            // The search page reads a range; "up to" is a range from zero.
-            if (f.budget.value) { q.set("min", "0"); q.set("max", f.budget.value); }
-            // No listing carries an availability date, so the move-in date
-            // filters nothing: it is remembered and pre-fills the visit and
-            // find-a-place forms, where the team does use it.
-            try {
-              if (f.movein.value) localStorage.setItem(MOVE_IN_KEY, f.movein.value);
-              else localStorage.removeItem(MOVE_IN_KEY);
-            } catch { /* storage blocked: the date is simply not carried */ }
             const qs = q.toString();
             window.location.href = qs ? `${lp("/search")}?${qs}` : lp("/search");
           }}>
@@ -152,21 +134,6 @@ export default function HomeClient({ buildings = [], cities = [] }) {
                 <option value="0">{t.units.studio}</option>
                 {[1, 2, 3].map(n => <option key={n} value={n}>{h.bedOption(n)}</option>)}
               </select>
-            </div>
-            <div className="rb-search-field">
-              <label htmlFor="hs-budget">{h.budgetLabel}</label>
-              <select name="budget" id="hs-budget" defaultValue="">
-                <option value="">{h.anyBudget}</option>
-                {BUDGETS.map(n => <option key={n} value={n}>{h.upTo(money(lang, n))}</option>)}
-              </select>
-            </div>
-            <div className="rb-search-field" onClick={(e) => {
-              // The whole field opens the calendar, not just the small icon.
-              const input = e.currentTarget.querySelector("input");
-              try { input?.showPicker?.(); } catch { input?.focus(); }
-            }}>
-              <label htmlFor="hs-movein">{h.moveInLabel}</label>
-              <input type="date" name="movein" id="hs-movein" min={today || undefined} lang={LOCALE_TAGS[lang]} />
             </div>
             <button className="rb-search-btn" type="submit">{h.startSearch}</button>
           </form>
