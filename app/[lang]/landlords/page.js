@@ -391,9 +391,7 @@ export default function LandlordsPage() {
             </p>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
-            {/* The first three (fast referrals, pre-qualified, results based) are
-                already in the hero card, so only the rest are shown here. */}
-            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).slice(3).map(item => (
+            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).map(item => (
               <div key={item.title} style={{ background: bg, borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
                 {item.icon && (
                   <div style={{
