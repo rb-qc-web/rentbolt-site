@@ -1,143 +1,128 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Building2, Inbox, GraduationCap, CalendarClock, BadgeDollarSign, TrendingUp,
-  Check, ArrowRight, ChevronDown, ChevronRight,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, X, ChevronRight, KeyRound, CalendarCheck, FileCheck2, PenLine } from "lucide-react";
+import "@fontsource-variable/archivo/standard.css";
 import { SiteHeader, SiteFooter } from "@/app/components/SiteChrome";
 import { useLang, useT } from "@/lib/i18n/LangContext";
 import { agentsCopy } from "@/lib/i18n/agents";
 import { CITY_PAGES } from "@/lib/cityContent";
 import "./agents.css";
 
-const WHY_ICONS = [Building2, Inbox, GraduationCap, CalendarClock, BadgeDollarSign, TrendingUp];
+// Photos we hold locally, used for the city tiles and as a fallback when the
+// live inventory has none to offer.
+const CITY_PHOTOS = {
+  montreal: "/cities/montreal.jpg",
+  ottawa: "/cities/ottawa.jpg",
+  london: "/cities/london.jpg",
+  "kitchener-waterloo": "/cities/kitchener-waterloo.jpg",
+};
+const FALLBACK = ["/hero-apartment.jpg", "/cities/montreal.jpg", "/cities/ottawa.jpg", "/cities/kitchener-waterloo.jpg"];
+const NOTE_ICONS = [KeyRound, CalendarCheck, FileCheck2, PenLine];
 
-export default function AgentsClient() {
+export default function AgentsClient({ photos = [] }) {
   const lang = useLang();
   const t = useT();
   const a = agentsCopy(lang);
+  const [city, setCity] = useState("");
+  const dayPhotos = [...photos, ...FALLBACK].slice(0, 4);
+
+  function pickCity(c) {
+    setCity(c);
+    document.getElementById("apply")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
     <>
       <SiteHeader />
-      <main className="ag">
-        {/* HERO */}
-        <section className="ag-hero">
-          <div className="ag-wrap ag-hero-grid">
-            <div>
-              <p className="ag-eyebrow ag-eyebrow-light">
-                {a.eyebrow} <span className="ag-beta">{a.beta}</span>
-              </p>
-              <h1 className="ag-h1">{a.title}</h1>
-              <p className="ag-lead">{a.lead}</p>
-              <div className="ag-ctas">
-                <a href="#apply" className="ag-btn ag-btn-gold">{a.apply} <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" /></a>
-                <a href="#how" className="ag-btn ag-btn-ghost">{a.how}</a>
+      <main className="ag2">
+        {/* ── The one loud moment: the city as the office, and the phone that runs the day ── */}
+        <section className="ag2-hero">
+          <img className="ag2-hero-bg" src="/cities/montreal.jpg" alt="" aria-hidden="true" />
+          <div className="ag2-hero-in">
+            <div className="ag2-hero-copy">
+              <span className="ag2-beta">{a.beta}</span>
+              <h1 className="ag2-h1">{a.title}</h1>
+              <p className="ag2-lead">{a.lead}</p>
+              <div className="ag2-ctas">
+                <a href="#apply" className="ag2-btn">{a.apply}</a>
+                <a href="#day" className="ag2-link">{a.seeDay}</a>
               </div>
             </div>
-            <ul className="ag-hero-card">
-              {a.heroPoints.map(p => (
-                <li key={p}>
-                  <span className="ag-tick" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
-                  {p}
-                </li>
-              ))}
-            </ul>
+            <Phone a={a} />
           </div>
         </section>
 
-        {/* STATS */}
-        <section className="ag-stats">
-          <div className="ag-wrap ag-stats-grid">
-            {a.stats.map(s => (
-              <div key={s.label} className="ag-stat">
-                <div className="ag-stat-v">{s.value}</div>
-                <div className="ag-stat-l">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* WHY */}
-        <section className="ag-section">
-          <div className="ag-wrap">
-            <p className="ag-eyebrow">{a.whyEyebrow}</p>
-            <h2 className="ag-h2">{a.whyTitle}</h2>
-            <div className="ag-why">
-              {a.why.map((w, i) => {
-                const Icon = WHY_ICONS[i];
-                return (
-                  <div key={w.title} className="ag-card">
-                    <span className="ag-icon" aria-hidden="true"><Icon size={22} strokeWidth={2} /></span>
-                    <h3>{w.title}</h3>
-                    <p>{w.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* HOW IT WORKS */}
-        <section className="ag-section ag-soft" id="how">
-          <div className="ag-wrap">
-            <p className="ag-eyebrow">{a.stepsEyebrow}</p>
-            <h2 className="ag-h2">{a.stepsTitle}</h2>
-            <ol className="ag-steps">
-              {a.steps.map((s, i) => (
-                <li key={s.title}>
-                  <span className="ag-step-n">{i + 1}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.desc}</p>
+        {/* ── A day on the job: a real sequence, so it is numbered by the clock ── */}
+        <section className="ag2-day" id="day">
+          <div className="ag2-wrap">
+            <h2 className="ag2-h2">{a.dayTitle}</h2>
+            <ol className="ag2-day-row">
+              {a.day.map((d, i) => (
+                <li key={d.time}>
+                  <div className="ag2-day-photo"><img src={dayPhotos[i]} alt="" loading="lazy" /></div>
+                  <time className="ag2-time">{d.time}</time>
+                  <p>{d.text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* CAREER PATH */}
-        <section className="ag-section">
-          <div className="ag-wrap">
-            <p className="ag-eyebrow">{a.pathEyebrow}</p>
-            <h2 className="ag-h2">{a.pathTitle}</h2>
-            <div className="ag-path">
-              {a.path.map((p, i) => (
-                <div key={p} className="ag-path-item">
-                  <span className={`ag-path-step${i === 0 ? " first" : ""}`}>{p}</span>
-                  {i < a.path.length - 1 && <ChevronRight className="ag-path-arrow" size={22} aria-hidden="true" />}
-                </div>
-              ))}
-            </div>
-            <p className="ag-note">{a.pathNote}</p>
+        {/* ── What you won't do ── */}
+        <section className="ag2-wont">
+          <div className="ag2-wrap ag2-wont-in">
+            <h2 className="ag2-h2 ag2-on-blue">{a.wontTitle}</h2>
+            <ul>
+              {a.wont.map(w => <li key={w}><s>{w}</s></li>)}
+            </ul>
+            <p className="ag2-wont-note">{a.wontNote}</p>
           </div>
         </section>
 
-        {/* WHO + FAQ */}
-        <section className="ag-section ag-soft">
-          <div className="ag-wrap ag-two">
-            <div>
-              <h2 className="ag-h2 ag-h2-left">{a.whoTitle}</h2>
-              <ul className="ag-who">
-                {a.who.map(w => (
-                  <li key={w}><span className="ag-tick ag-tick-blue" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>{w}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2 className="ag-h2 ag-h2-left">{a.faqTitle}</h2>
-              <Faq items={a.faq} />
+        {/* ── Cities: choosing one fills in the form ── */}
+        <section className="ag2-cities">
+          <div className="ag2-wrap">
+            <h2 className="ag2-h2">{a.citiesTitle}</h2>
+            <p className="ag2-sub">{a.citiesSub}</p>
+            <div className="ag2-city-grid">
+              {CITY_PAGES.map(c => {
+                const label = t.cities[c.city] || c.display;
+                const photo = CITY_PHOTOS[c.slug];
+                return (
+                  <button key={c.slug} type="button" className={`ag2-city${photo ? "" : " plain"}`} onClick={() => pickCity(c.city)}>
+                    {photo ? <img src={photo} alt="" loading="lazy" /> : <BoltMark />}
+                    <span className="ag2-city-name">{label}</span>
+                    <span className="ag2-city-cta">{a.cityCta(label)} <ChevronRight size={16} aria-hidden="true" /></span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* APPLY */}
-        <section className="ag-section ag-apply" id="apply">
-          <div className="ag-wrap ag-form-wrap">
-            <h2 className="ag-h2">{a.formTitle}</h2>
-            <p className="ag-sub">{a.formSub}</p>
-            <ApplyForm a={a} t={t} lang={lang} />
-            <p className="ag-beta-note">{a.betaNote}</p>
+        {/* ── Where it goes ── */}
+        <section className="ag2-path">
+          <div className="ag2-wrap">
+            <h2 className="ag2-h2">{a.pathTitle}</h2>
+            <ol className="ag2-stairs">
+              {a.path.map((p, i) => <li key={p} style={{ "--i": i }}><span>{p}</span></li>)}
+            </ol>
+            <p className="ag2-sub">{a.pathNote}</p>
+          </div>
+        </section>
+
+        {/* ── Apply ── */}
+        <section className="ag2-apply" id="apply">
+          <div className="ag2-wrap ag2-apply-in">
+            <div className="ag2-apply-side">
+              <h2 className="ag2-h2">{a.applyTitle}</h2>
+              <p className="ag2-sub">{a.applySub}</p>
+              <dl className="ag2-faq">
+                {a.faq.map(f => (<div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>))}
+              </dl>
+            </div>
+            <ApplyForm a={a} t={t} lang={lang} city={city} setCity={setCity} />
           </div>
         </section>
       </main>
@@ -146,104 +131,113 @@ export default function AgentsClient() {
   );
 }
 
-function Faq({ items }) {
-  const [open, setOpen] = useState(0);
+function BoltMark() {
   return (
-    <div className="ag-faq">
-      {items.map((f, i) => (
-        <div key={f.q} className="ag-faq-item">
-          <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
-            {f.q}
-            <ChevronDown size={18} aria-hidden="true" style={{ transform: open === i ? "rotate(180deg)" : "none", transition: "transform .2s", flexShrink: 0 }} />
-          </button>
-          {open === i && <p>{f.a}</p>}
-        </div>
-      ))}
+    <svg className="ag2-city-bolt" viewBox="308 202 279 394" aria-hidden="true">
+      <polygon points="488,202 308,432 431,432 463,361" fill="#F9CB2E" />
+      <polygon points="587,359 464,357 431,433 391,596" fill="#E9A520" />
+    </svg>
+  );
+}
+
+// The phone: four notifications arrive one after another, once, on load.
+function Phone({ a }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { setShown(a.notifications.length); return; }
+    const timers = a.notifications.map((_, i) => setTimeout(() => setShown(i + 1), 600 + i * 1100));
+    return () => timers.forEach(clearTimeout);
+  }, [a.notifications]);
+  return (
+    <div className="ag2-phone" aria-hidden="true">
+      <div className="ag2-phone-notch" />
+      <div className="ag2-phone-head">
+        <svg viewBox="308 202 279 394" width="14" height="20"><polygon points="488,202 308,432 431,432 463,361" fill="#F9CB2E" /><polygon points="587,359 464,357 431,433 391,596" fill="#E9A520" /></svg>
+        {a.phoneTitle}
+      </div>
+      <ul>
+        {a.notifications.map((n, i) => {
+          const Icon = NOTE_ICONS[i];
+          return (
+            <li key={n.title} className={i < shown ? "in" : ""}>
+              <span className={`ag2-note-icon${i === a.notifications.length - 1 ? " done" : ""}`}><Icon size={18} strokeWidth={2.25} /></span>
+              <span><strong>{n.title}</strong><small>{n.text}</small></span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
 
-function ApplyForm({ a, t, lang }) {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", city: "", languages: [], availability: "", experience: "", message: "" });
-  const [state, setState] = useState("idle"); // idle | sending | done
+function ApplyForm({ a, t, lang, city, setCity }) {
+  const [form, setForm] = useState({ name: "", phone: "", email: "", languages: [], availability: "" });
+  const [state, setState] = useState("idle");
   const [error, setError] = useState("");
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
-  const toggleLang = (v) => setForm(f => ({ ...f, languages: f.languages.includes(v) ? f.languages.filter(x => x !== v) : [...f.languages, v] }));
+  const toggle = (v) => setForm(f => ({ ...f, languages: f.languages.includes(v) ? f.languages.filter(x => x !== v) : [...f.languages, v] }));
+  const nameRef = useRef(null);
 
   async function submit(e) {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.city) { setError(a.required); return; }
+    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !city) { setError(a.required); return; }
     setState("sending"); setError("");
     try {
       const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "agent", lang, ...form }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "agent", lang, ...form, city }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Error");
       setState("done");
-    } catch (err) {
-      setError(err.message); setState("idle");
-    }
+    } catch (err) { setError(err.message); setState("idle"); }
   }
 
   if (state === "done") {
     return (
-      <div className="ag-done" role="status">
-        <span className="ag-done-icon" aria-hidden="true"><Check size={30} strokeWidth={2.5} /></span>
+      <div className="ag2-form ag2-done" role="status">
+        <span className="ag2-done-key" aria-hidden="true"><KeyRound size={34} strokeWidth={2} /></span>
         <p>{a.success(form.name.trim().split(" ")[0])}</p>
       </div>
     );
   }
 
   return (
-    <form className="ag-form" onSubmit={submit} noValidate>
-      <div className="ag-row">
-        <label>{a.name}<input value={form.name} onChange={e => set("name", e.target.value)} autoComplete="name" required /></label>
-        <label>{a.city}
-          <select value={form.city} onChange={e => set("city", e.target.value)} required>
-            <option value="">{a.cityPick}</option>
-            {CITY_PAGES.map(c => <option key={c.slug} value={c.city}>{t.cities[c.city] || c.display}</option>)}
-          </select>
-        </label>
-      </div>
-      <div className="ag-row">
-        <label>{a.email}<input type="email" value={form.email} onChange={e => set("email", e.target.value)} autoComplete="email" required /></label>
-        <label>{a.phone}<input type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} autoComplete="tel" required /></label>
+    <form className="ag2-form" onSubmit={submit} noValidate>
+      <label className="ag2-field">{a.name}<input ref={nameRef} value={form.name} onChange={e => set("name", e.target.value)} autoComplete="name" /></label>
+      <div className="ag2-two">
+        <label className="ag2-field">{a.phone}<input type="tel" value={form.phone} onChange={e => set("phone", e.target.value)} autoComplete="tel" /></label>
+        <label className="ag2-field">{a.email}<input type="email" value={form.email} onChange={e => set("email", e.target.value)} autoComplete="email" /></label>
       </div>
       <fieldset>
+        <legend>{a.city}</legend>
+        <div className="ag2-chips">
+          {CITY_PAGES.map(c => (
+            <button key={c.slug} type="button" aria-pressed={city === c.city} className={city === c.city ? "on" : ""} onClick={() => setCity(c.city)}>
+              {t.cities[c.city] || c.display}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
         <legend>{a.languages}</legend>
-        <div className="ag-chips">
+        <div className="ag2-chips">
           {a.languageOptions.map(o => (
-            <button type="button" key={o.value} aria-pressed={form.languages.includes(o.value)}
-              className={form.languages.includes(o.value) ? "on" : ""} onClick={() => toggleLang(o.value)}>{o.label}</button>
+            <button key={o.value} type="button" aria-pressed={form.languages.includes(o.value)} className={form.languages.includes(o.value) ? "on" : ""} onClick={() => toggle(o.value)}>{o.label}</button>
           ))}
         </div>
       </fieldset>
       <fieldset>
         <legend>{a.availability}</legend>
-        <div className="ag-chips">
+        <div className="ag2-chips">
           {a.availabilityOptions.map(o => (
-            <button type="button" key={o.value} aria-pressed={form.availability === o.value}
-              className={form.availability === o.value ? "on" : ""} onClick={() => set("availability", o.value)}>{o.label}</button>
+            <button key={o.value} type="button" aria-pressed={form.availability === o.value} className={form.availability === o.value ? "on" : ""} onClick={() => set("availability", o.value)}>{o.label}</button>
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend>{a.experience}</legend>
-        <div className="ag-chips">
-          {a.experienceOptions.map(o => (
-            <button type="button" key={o.value} aria-pressed={form.experience === o.value}
-              className={form.experience === o.value ? "on" : ""} onClick={() => set("experience", o.value)}>{o.label}</button>
-          ))}
-        </div>
-      </fieldset>
-      <label>{a.message}<textarea rows={3} value={form.message} onChange={e => set("message", e.target.value)} /></label>
-      {error && <p className="ag-error" role="alert">{error}</p>}
-      <button type="submit" className="ag-btn ag-btn-gold ag-submit" disabled={state === "sending"}>
-        {state === "sending" ? a.sending : a.submit} {state !== "sending" && <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />}
-      </button>
+      {error && <p className="ag2-error" role="alert">{error}</p>}
+      <button type="submit" className="ag2-btn ag2-submit" disabled={state === "sending"}>{state === "sending" ? a.sending : a.submit}</button>
     </form>
   );
 }
