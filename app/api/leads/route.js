@@ -73,6 +73,19 @@ function buildRecord(kind, body) {
     };
   }
 
+  if (kind === "agent") {
+    // Applications to join the agent network (the /agents page). Choices are
+    // stored as the English values the form sends, whatever the page language.
+    return {
+      ...base,
+      city: str(body?.city, 60),
+      languages: strList(body?.languages, 8, 30),
+      availability: str(body?.availability, 40),
+      experience: str(body?.experience, 60),
+      message: str(body?.message, 1500),
+    };
+  }
+
   // visit
   return {
     ...base,
@@ -100,7 +113,7 @@ export async function POST(request) {
   catch { return Response.json({ error: "Invalid request." }, { status: 400 }); }
 
   const kind = str(body?.kind, 20);
-  if (!["tenant", "landlord", "visit"].includes(kind)) {
+  if (!["tenant", "landlord", "visit", "agent"].includes(kind)) {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
 
@@ -142,7 +155,11 @@ export async function POST(request) {
   // the visitor — but it is recorded on the lead itself, so it is visible to
   // us in the admin and can be retried. A log line alone was no good: nobody
   // reads server logs on a Friday night.
-  const fwd = await forwardToMonday(saved);
+  // Agent applications are recruiting, not renter or owner leads: they stay
+  // in the admin and are not pushed onto the Monday leads board.
+  const fwd = saved.kind === "agent"
+    ? { forwarded: false, reason: "not configured" }
+    : await forwardToMonday(saved);
   await recordDelivery(saved.id, fwd);
   if (!fwd.forwarded && fwd.reason !== "not configured") {
     console.error("[leads] Monday forward failed:", fwd.reason);

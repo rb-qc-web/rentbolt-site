@@ -11,6 +11,7 @@ const KIND_LABELS = {
   landlord: "Landlord",
   visit: "Book a visit",
   "saved-list": "Saved list",
+  agent: "Agent application",
 };
 
 const KIND_COLORS = {
@@ -18,6 +19,7 @@ const KIND_COLORS = {
   landlord: { bg: "#ECFDF5", fg: "#065F46" },
   visit: { bg: "#FFF7ED", fg: "#9A3412" },
   "saved-list": { bg: "#FDF2F8", fg: "#9D174D" },
+  agent: { bg: "#F5F3FF", fg: "#5B21B6" },
 };
 
 // Shares the admin sign-in (lib/adminSession) with every other admin tool.
@@ -344,6 +346,9 @@ function Details({ lead }) {
   add("Pet types", lead.petTypes);
   add("Must-haves", lead.mustHaves);
   add("Visit type", lead.visitType);
+  add("Languages", lead.languages);
+  add("Availability", lead.availability);
+  add("Experience", lead.experience);
   add("Building", lead.building?.name);
   add("Notes", lead.notes || lead.message || lead.note);
 
