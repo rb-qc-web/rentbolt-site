@@ -35,6 +35,12 @@ export async function GET(request) {
   }
 
   try {
+    // Mark the pricing snapshot stale FIRST, so the rebuild below fetches the
+    // feed fresh. It used to run after the rebuild, which meant one click
+    // rebuilt with the old prices and only the next run picked up the new
+    // feed. Stale, not deleted: if the fetch fails the last good prices stay.
+    const pricingQueued = await invalidatePricing();
+
     // Pull from monday now rather than deleting the copy: pages no longer
     // pull from monday themselves (see refreshBuildingsCache), so a delete
     // would just mean serving the backup until the next cron run.
@@ -42,10 +48,6 @@ export async function GET(request) {
     // Rebuild the saved pages (home, city pages, listings) from the new copy,
     // instead of letting them show old data for up to an hour.
     try { revalidatePath("/", "layout"); } catch { /* search is live regardless */ }
-
-    // Marks the pricing snapshot stale rather than deleting it, so the last
-    // known good prices survive if the very next feed fetch fails.
-    const pricingQueued = await invalidatePricing();
 
     return Response.json({
       success: true,
@@ -57,7 +59,7 @@ export async function GET(request) {
       buildings: buildings.length,
       boardFailures: failures,
       pricing: pricingQueued
-        ? "Pricing will also refetch on the next request."
+        ? "Prices refetched from the feed."
         : "No pricing snapshot to refresh (feed not configured, or never fetched).",
     });
   } catch (err) {
