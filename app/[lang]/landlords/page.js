@@ -246,7 +246,7 @@ export default function LandlordsPage() {
               generic (city and interior shots), never a client's building, so
               the page does not show competitors who we work with. */}
           <div className="lp-collage">
-          <img className="lp-collage-photo" src="/hero-apartment.jpg" alt="" aria-hidden="true" />
+          <img className="lp-collage-photo" src="/partners-hero.jpg" alt="" aria-hidden="true" />
           <div className="lp-collage-card" style={{
             borderRadius: 20, padding: "36px 32px",
             border: "1.5px solid rgba(255,255,255,0.16)",
