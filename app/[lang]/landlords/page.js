@@ -215,7 +215,7 @@ export default function LandlordsPage() {
         background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 55%, #3D5BD9 100%)`,
         color: "#fff", padding: "90px 32px 100px", overflow: "hidden",
       }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
+        <div style={{ maxWidth: 1040, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
           <div>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 16 }}>
               {p.eyebrow}
@@ -270,7 +270,7 @@ export default function LandlordsPage() {
       </section>
 
       {/* ── STATS ── */}
-      <section style={{ background: "#fff", borderBottom: `1px solid ${border}`, padding: "44px 32px" }}>
+      <section style={{ background: "#fff", padding: "48px 32px 0" }}>
         <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: `repeat(${p.stats.length}, 1fr)`, gap: 0, textAlign: "center" }} className="lp-grid-4">
           {p.stats.map((s, i) => (
             <div key={s.label} style={{ padding: "0 24px", borderRight: i < p.stats.length - 1 ? `1px solid ${border}` : "none" }}>
@@ -287,92 +287,9 @@ export default function LandlordsPage() {
       {/* ── ON DEMAND ── */}
       <OnDemandPanel />
 
-      {/* ── WHO WE WORK WITH ── */}
-      <section style={{ background: bg, padding: "80px 32px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
-          <div>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>
-              {p.whoEyebrow}
-            </p>
-            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 36px)", fontWeight: 800, color: navy, margin: "0 0 18px", lineHeight: 1.2 }}>
-              {p.whoTitle}
-            </h2>
-            <p style={{ fontSize: 15, color: textMid, lineHeight: 1.7, marginBottom: 28 }}>
-              {p.whoText}
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {p.clients.map(c => (
-                <div key={c} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{
-                    width: 22, height: 22, borderRadius: "50%", background: "rgba(201,168,76,0.15)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    flexShrink: 0, color: gold,
-                  }}><Check size={13} strokeWidth={3} aria-hidden="true" /></span>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: navy }}>{c}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)`, borderRadius: 20, padding: "36px 32px", color: "#fff" }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 20 }}>
-              {p.serviceEyebrow}
-            </p>
-            {/* What a partner actually gets, in the order it happens. The list
-                of markets that used to sit here told an owner nothing about
-                whether to work with us. */}
-            {p.services.map(item => (
-              <div key={item} style={{
-                display: "flex", alignItems: "center", gap: 12,
-                padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.08)",
-              }}>
-                <span aria-hidden="true" style={{
-                  width: 18, height: 18, flexShrink: 0, borderRadius: "50%",
-                  background: "rgba(226,200,126,0.14)", color: gold,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  lineHeight: 1,
-                }}><Check size={11} strokeWidth={3} /></span>
-                <span style={{ fontWeight: 600, fontSize: 14 }}>{item}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── WHY RENTBOLT ── */}
-      <section style={{ background: "#fff", padding: "80px 32px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 52 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.whyEyebrow}</p>
-            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: "0 0 14px", lineHeight: 1.2 }}>
-              {p.whyTitle}
-            </h2>
-            <p style={{ fontSize: 16, color: textMid, maxWidth: 500, margin: "0 auto", lineHeight: 1.65 }}>
-              {p.whyText}
-            </p>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
-            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).map(item => (
-              <div key={item.title} style={{ background: bg, borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
-                {item.icon && (
-                  <div style={{
-                    width: 44, height: 44, borderRadius: 12, marginBottom: 16,
-                    background: navy, display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    <item.icon size={22} strokeWidth={2} color={gold} aria-hidden="true" />
-                  </div>
-                )}
-                <h3 style={{ fontSize: 15, fontWeight: 800, color: navy, margin: "0 0 10px", lineHeight: 1.3 }}>{item.title}</h3>
-                <p style={{ fontSize: 13, color: textMid, lineHeight: 1.65, margin: 0 }}>{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── HOW IT WORKS ── */}
-      <section style={{ background: bg, padding: "80px 32px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
+      <section style={{ background: "#fff", padding: "80px 32px" }}>
+        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 52 }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.howEyebrow}</p>
             <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: 0, lineHeight: 1.2 }}>
@@ -409,8 +326,93 @@ export default function LandlordsPage() {
         </div>
       </section>
 
-      {/* ── FAQ ── */}
+      {/* ── WHY RENTBOLT ── */}
+      <section style={{ background: bg, padding: "80px 32px" }}>
+        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 52 }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.whyEyebrow}</p>
+            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: "0 0 14px", lineHeight: 1.2 }}>
+              {p.whyTitle}
+            </h2>
+            <p style={{ fontSize: 16, color: textMid, maxWidth: 500, margin: "0 auto", lineHeight: 1.65 }}>
+              {p.whyText}
+            </p>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
+            {/* The first three (fast referrals, pre-qualified, results based) are
+                already in the hero card, so only the rest are shown here. */}
+            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).slice(3).map(item => (
+              <div key={item.title} style={{ background: "#fff", borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
+                {item.icon && (
+                  <div style={{
+                    width: 44, height: 44, borderRadius: 12, marginBottom: 16,
+                    background: navy, display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    <item.icon size={22} strokeWidth={2} color={gold} aria-hidden="true" />
+                  </div>
+                )}
+                <h3 style={{ fontSize: 15, fontWeight: 800, color: navy, margin: "0 0 10px", lineHeight: 1.3 }}>{item.title}</h3>
+                <p style={{ fontSize: 13, color: textMid, lineHeight: 1.65, margin: 0 }}>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── WHO WE WORK WITH ── */}
       <section style={{ background: "#fff", padding: "80px 32px" }}>
+        <div style={{ maxWidth: 1040, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
+          <div>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>
+              {p.whoEyebrow}
+            </p>
+            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 36px)", fontWeight: 800, color: navy, margin: "0 0 18px", lineHeight: 1.2 }}>
+              {p.whoTitle}
+            </h2>
+            <p style={{ fontSize: 15, color: textMid, lineHeight: 1.7, marginBottom: 28 }}>
+              {p.whoText}
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {p.clients.map(c => (
+                <div key={c} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span style={{
+                    width: 22, height: 22, borderRadius: "50%", background: "rgba(201,168,76,0.15)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    flexShrink: 0, color: gold,
+                  }}><Check size={13} strokeWidth={3} aria-hidden="true" /></span>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: navy }}>{c}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)`, borderRadius: 24, padding: "36px 32px", color: "#fff" }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 20 }}>
+              {p.serviceEyebrow}
+            </p>
+            {/* What a partner actually gets, in the order it happens. The list
+                of markets that used to sit here told an owner nothing about
+                whether to work with us. */}
+            {p.services.map(item => (
+              <div key={item} style={{
+                display: "flex", alignItems: "center", gap: 12,
+                padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.08)",
+              }}>
+                <span aria-hidden="true" style={{
+                  width: 18, height: 18, flexShrink: 0, borderRadius: "50%",
+                  background: "rgba(226,200,126,0.14)", color: gold,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  lineHeight: 1,
+                }}><Check size={11} strokeWidth={3} /></span>
+                <span style={{ fontWeight: 600, fontSize: 14 }}>{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section style={{ background: bg, padding: "80px 32px" }}>
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 48 }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.faqEyebrow}</p>
@@ -425,8 +427,8 @@ export default function LandlordsPage() {
       </section>
 
       {/* ── CONTACT ── */}
-      <section id="contact" style={{ background: bg, padding: "80px 32px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "start" }} className="lp-grid-2">
+      <section id="contact" style={{ background: "#fff", padding: "80px 32px" }}>
+        <div style={{ maxWidth: 1040, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "start" }} className="lp-grid-2">
           <div style={{ paddingTop: 8 }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 16 }}>{p.talkEyebrow}</p>
             <h2 style={{ fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 800, color: navy, margin: "0 0 18px", lineHeight: 1.15, letterSpacing: "-0.5px" }}>
@@ -452,7 +454,7 @@ export default function LandlordsPage() {
           </div>
 
           <div style={{
-            background: "#fff", borderRadius: 20, padding: "36px 32px",
+            background: "#fff", borderRadius: 20, padding: "36px 32px", border: "1.5px solid #ECEEF3", boxShadow: "0 24px 48px -28px rgba(20,44,140,0.25)",
             boxShadow: "0 4px 32px rgba(31, 63, 191,0.08)", border: `1px solid ${border}`,
           }}>
             <h3 style={{ fontSize: 17, fontWeight: 800, color: navy, margin: "0 0 6px" }}>{p.formTitle}</h3>

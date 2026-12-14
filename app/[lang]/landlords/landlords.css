@@ -74,11 +74,11 @@
 /* ── LEASING ON DEMAND panel ─────────────────────────────────────────────
    A product-style portfolio list: each building has an Activate switch.
    Colours follow the site tokens; green is used only for "leasing active". */
-.od-section { background: #fff; padding: 84px 32px 72px; border-bottom: 1px solid #ECEEF3; }
+.od-section { background: #F7F8FA; padding: 88px 32px 80px; }
 .od-wrap { max-width: 1040px; margin: 0 auto; }
 .od-intro { text-align: center; max-width: 640px; margin: 0 auto 36px; }
 .od-eyebrow { font-size: 12px; font-weight: 700; color: var(--gold, #C9A84C); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 12px; }
-.od-title { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; color: var(--navy, #1F3FBF); margin: 0 0 12px; letter-spacing: -.5px; line-height: 1.15; }
+.od-title { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; color: var(--navy, #1F3FBF); margin: 0 0 12px; letter-spacing: -.5px; line-height: 1.15;  text-wrap: balance; }
 .od-text { font-size: 16px; color: #5A6278; line-height: 1.6; margin: 0; }
 
 .od-panel { background: #fff; border: 1px solid #E6E9F0; border-radius: 18px; box-shadow: 0 18px 50px rgba(31, 63, 191, .10); overflow: hidden; }
@@ -150,9 +150,9 @@
 }
 
 /* "Watch your building fill up" slider */
-.fs-section { background: #fff; padding: 72px 24px; }
+.fs-section { background: #fff; padding: 64px 32px 88px; }
 .fs-panel {
-  max-width: 1080px; margin: 0 auto; border-radius: 28px; overflow: hidden;
+  max-width: 1040px; margin: 0 auto; border-radius: 24px; overflow: hidden;
   background: radial-gradient(120% 90% at 85% 10%, #1E3BB8 0%, #0E1C66 55%, #0A1450 100%);
   color: #fff; padding: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center;
   box-shadow: 0 40px 80px -40px rgba(14, 28, 102, 0.6);
