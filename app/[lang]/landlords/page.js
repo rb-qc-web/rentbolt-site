@@ -212,7 +212,7 @@ export default function LandlordsPage() {
       {/* ── HERO ── */}
       <section style={{
         background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 55%, #3D5BD9 100%)`,
-        color: "#fff", padding: "90px 32px 100px",
+        color: "#fff", padding: "90px 32px 100px", overflow: "hidden",
       }}>
         <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
           <div>
@@ -242,10 +242,16 @@ export default function LandlordsPage() {
             </div>
           </div>
 
-          {/* Hero benefit card */}
-          <div style={{
-            background: "rgba(255,255,255,0.06)", borderRadius: 20, padding: "36px 32px",
-            border: "1.5px solid rgba(255,255,255,0.12)",
+          {/* Hero benefit card, sitting on a collage of photos. Photos are
+              generic (city and interior shots), never a client's building, so
+              the page does not show competitors who we work with. */}
+          <div className="lp-collage">
+          <img className="lp-collage-a" src="/cities/montreal.jpg" alt="" aria-hidden="true" />
+          <img className="lp-collage-b" src="/hero-apartment.jpg" alt="" aria-hidden="true" />
+          <img className="lp-collage-c" src="/cities/kitchener-waterloo.jpg" alt="" aria-hidden="true" />
+          <div className="lp-collage-card" style={{
+            borderRadius: 20, padding: "36px 32px",
+            border: "1.5px solid rgba(255,255,255,0.16)",
           }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 24 }}>
               {p.whyChoose}
@@ -259,6 +265,7 @@ export default function LandlordsPage() {
                 <span style={{ fontSize: 14, fontWeight: 500, color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>{item.text}</span>
               </div>
             ))}
+          </div>
           </div>
         </div>
       </section>
