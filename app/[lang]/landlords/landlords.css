@@ -148,3 +148,37 @@
   .lp-collage-photo { right: 0; width: 100%; height: 220px; }
   .lp-collage-card { width: auto; margin: 0 12px; }
 }
+
+/* "Watch your building fill up" slider */
+.fs-section { background: #fff; padding: 88px 32px; border-bottom: 1px solid #E5E7EB; }
+.fs-wrap { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: center; }
+.fs-title { font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; color: #1F3FBF; line-height: 1.15; letter-spacing: -0.5px; margin: 0 0 14px; text-wrap: balance; }
+.fs-sub { font-size: 16px; color: #4B5563; line-height: 1.65; margin: 0 0 34px; max-width: 440px; }
+.fs-count { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+.fs-count-n { font-size: clamp(48px, 6vw, 68px); font-weight: 800; color: #1F3FBF; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.fs-count-of { font-size: 15px; font-weight: 600; color: #6B7280; }
+.fs-range {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(90deg, #C9A84C 0, #E2C87E var(--p), #E5E7EB var(--p));
+}
+.fs-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%;
+  background: #1F3FBF; border: 4px solid #fff; box-shadow: 0 4px 14px rgba(31, 63, 191, 0.45);
+}
+.fs-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #1F3FBF; border: 4px solid #fff; box-shadow: 0 4px 14px rgba(31, 63, 191, 0.45); }
+.fs-range:focus-visible { outline: 2px solid #1F3FBF; outline-offset: 8px; }
+.fs-ends { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #6B7280; margin-top: 12px; }
+.fs-note { font-size: 12px; color: #9CA3AF; margin: 22px 0 0; }
+.fs-art svg { width: 100%; max-width: 360px; display: block; margin: 0 auto; filter: drop-shadow(0 30px 40px rgba(20, 44, 140, 0.25)); }
+.fs-pane { fill: #0E1E6B; transition: fill .35s ease; }
+.fs-bolt { fill: #1F3FBF; opacity: 0; transition: opacity .35s ease; }
+.fs-win.lit .fs-pane { fill: url(#fsGlow); }
+.fs-win.lit .fs-bolt { opacity: 1; }
+.fs-door { transition: fill .35s ease; }
+@media (max-width: 800px) {
+  .fs-section { padding: 64px 20px; }
+  .fs-wrap { grid-template-columns: 1fr; gap: 36px; }
+  .fs-art { order: -1; }
+  .fs-art svg { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { .fs-pane, .fs-bolt, .fs-door { transition: none; } }
