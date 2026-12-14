@@ -284,83 +284,8 @@ export default function LandlordsPage() {
       {/* ── FILL UP (slider) ── */}
       <FillSlider />
 
-      {/* ── ON DEMAND ── */}
-      <OnDemandPanel />
-
-      {/* ── HOW IT WORKS ── */}
-      <section style={{ background: "#fff", padding: "80px 32px" }}>
-        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 52 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.howEyebrow}</p>
-            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: 0, lineHeight: 1.2 }}>
-              {p.howTitle}
-            </h2>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 0, position: "relative" }} className="lp-grid-steps">
-            {p.how.map((h, i) => ({ ...h, step: STEP_NUMBERS[i] })).map((step, i) => (
-              <div key={step.step} style={{ textAlign: "center", padding: "0 20px", position: "relative" }}>
-                {/* The line joining one step to the next. It carries a class
-                    rather than being selected on its inline style: the rule
-                    that hides it on phones was written as
-                    [style*="position: absolute"], and React serialises inline
-                    styles without the space after the colon, so it never
-                    matched. The line stayed visible on mobile and pushed the
-                    page 120px wider than the screen. */}
-                {i < p.how.length - 1 && (
-                  <div className="lp-step-line" style={{
-                    position: "absolute", top: 28, left: "60%", width: "80%", height: 2,
-                    background: `linear-gradient(to right, ${gold}, ${border})`, zIndex: 0,
-                  }} />
-                )}
-                <div style={{
-                  width: 56, height: 56, borderRadius: "50%", margin: "0 auto 20px",
-                  background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 13, fontWeight: 800, color: gold, position: "relative", zIndex: 1,
-                }}>{step.step}</div>
-                <h3 style={{ fontSize: 14, fontWeight: 800, color: navy, margin: "0 0 8px" }}>{step.title}</h3>
-                <p style={{ fontSize: 13, color: textMid, lineHeight: 1.6, margin: 0 }}>{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── WHY RENTBOLT ── */}
-      <section style={{ background: bg, padding: "80px 32px" }}>
-        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 52 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.whyEyebrow}</p>
-            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: "0 0 14px", lineHeight: 1.2 }}>
-              {p.whyTitle}
-            </h2>
-            <p style={{ fontSize: 16, color: textMid, maxWidth: 500, margin: "0 auto", lineHeight: 1.65 }}>
-              {p.whyText}
-            </p>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
-            {/* The first three (fast referrals, pre-qualified, results based) are
-                already in the hero card, so only the rest are shown here. */}
-            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).slice(3).map(item => (
-              <div key={item.title} style={{ background: "#fff", borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
-                {item.icon && (
-                  <div style={{
-                    width: 44, height: 44, borderRadius: 12, marginBottom: 16,
-                    background: navy, display: "flex", alignItems: "center", justifyContent: "center",
-                  }}>
-                    <item.icon size={22} strokeWidth={2} color={gold} aria-hidden="true" />
-                  </div>
-                )}
-                <h3 style={{ fontSize: 15, fontWeight: 800, color: navy, margin: "0 0 10px", lineHeight: 1.3 }}>{item.title}</h3>
-                <p style={{ fontSize: 13, color: textMid, lineHeight: 1.65, margin: 0 }}>{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── WHO WE WORK WITH ── */}
-      <section style={{ background: "#fff", padding: "80px 32px" }}>
+      <section style={{ background: bg, padding: "80px 32px" }}>
         <div style={{ maxWidth: 1040, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="lp-grid-2">
           <div>
             <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>
@@ -405,6 +330,81 @@ export default function LandlordsPage() {
                   lineHeight: 1,
                 }}><Check size={11} strokeWidth={3} /></span>
                 <span style={{ fontWeight: 600, fontSize: 14 }}>{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section style={{ background: "#fff", padding: "80px 32px" }}>
+        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 52 }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.howEyebrow}</p>
+            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: 0, lineHeight: 1.2 }}>
+              {p.howTitle}
+            </h2>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 0, position: "relative" }} className="lp-grid-steps">
+            {p.how.map((h, i) => ({ ...h, step: STEP_NUMBERS[i] })).map((step, i) => (
+              <div key={step.step} style={{ textAlign: "center", padding: "0 20px", position: "relative" }}>
+                {/* The line joining one step to the next. It carries a class
+                    rather than being selected on its inline style: the rule
+                    that hides it on phones was written as
+                    [style*="position: absolute"], and React serialises inline
+                    styles without the space after the colon, so it never
+                    matched. The line stayed visible on mobile and pushed the
+                    page 120px wider than the screen. */}
+                {i < p.how.length - 1 && (
+                  <div className="lp-step-line" style={{
+                    position: "absolute", top: 28, left: "60%", width: "80%", height: 2,
+                    background: `linear-gradient(to right, ${gold}, ${border})`, zIndex: 0,
+                  }} />
+                )}
+                <div style={{
+                  width: 56, height: 56, borderRadius: "50%", margin: "0 auto 20px",
+                  background: `linear-gradient(135deg, ${navyDark} 0%, ${navy} 100%)`,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 13, fontWeight: 800, color: gold, position: "relative", zIndex: 1,
+                }}>{step.step}</div>
+                <h3 style={{ fontSize: 14, fontWeight: 800, color: navy, margin: "0 0 8px" }}>{step.title}</h3>
+                <p style={{ fontSize: 13, color: textMid, lineHeight: 1.6, margin: 0 }}>{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── ON DEMAND ── */}
+      <OnDemandPanel />
+
+      {/* ── WHY RENTBOLT ── */}
+      <section style={{ background: "#fff", padding: "80px 32px" }}>
+        <div style={{ maxWidth: 1040, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 52 }}>
+            <p style={{ fontSize: 12, fontWeight: 700, color: gold, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{p.whyEyebrow}</p>
+            <h2 style={{ fontSize: "clamp(24px, 3.5vw, 38px)", fontWeight: 800, color: navy, margin: "0 0 14px", lineHeight: 1.2 }}>
+              {p.whyTitle}
+            </h2>
+            <p style={{ fontSize: 16, color: textMid, maxWidth: 500, margin: "0 auto", lineHeight: 1.65 }}>
+              {p.whyText}
+            </p>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }} className="lp-grid-3">
+            {/* The first three (fast referrals, pre-qualified, results based) are
+                already in the hero card, so only the rest are shown here. */}
+            {p.why.map((w, i) => ({ ...w, icon: WHY_ICONS[i] })).slice(3).map(item => (
+              <div key={item.title} style={{ background: bg, borderRadius: 16, padding: "28px 24px", border: "1.5px solid #ECEEF3" }}>
+                {item.icon && (
+                  <div style={{
+                    width: 44, height: 44, borderRadius: 12, marginBottom: 16,
+                    background: navy, display: "flex", alignItems: "center", justifyContent: "center",
+                  }}>
+                    <item.icon size={22} strokeWidth={2} color={gold} aria-hidden="true" />
+                  </div>
+                )}
+                <h3 style={{ fontSize: 15, fontWeight: 800, color: navy, margin: "0 0 10px", lineHeight: 1.3 }}>{item.title}</h3>
+                <p style={{ fontSize: 13, color: textMid, lineHeight: 1.65, margin: 0 }}>{item.desc}</p>
               </div>
             ))}
           </div>
