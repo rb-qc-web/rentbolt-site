@@ -89,8 +89,11 @@ export default function HomeClient({ buildings = [], cities = [] }) {
     : buildings.filter(b => b.city === activeCity).slice(0, 12);
 
   // City listing counts
-  const cityCounts = buildings.reduce((acc, b) => {
-    acc[b.city] = (acc[b.city] || 0) + 1;
+  // Lowest starting price per city, from the same prices the listing cards
+  // show. A city with no priced listing yet gets no figure at all (never $0).
+  const cityFrom = buildings.reduce((acc, b) => {
+    const p = Number(b.startingPrice || b.price);
+    if (p > 0 && (!acc[b.city] || p < acc[b.city])) acc[b.city] = p;
     return acc;
   }, {});
 
@@ -321,7 +324,7 @@ export default function HomeClient({ buildings = [], cities = [] }) {
                 <img src={CITY_PHOTO_MAP[c.city] || CITY_PHOTO_MAP["Montreal"]} alt={t.cities[c.city] || c.display} />
                 <div className="rb-ccontent">
                   <h3>{t.cities[c.city] || c.display}</h3>
-                  <p>{h.apartments(cityCounts[c.city] || 0)}</p>
+                  <p>{cityFrom[c.city] ? h.cityFrom(money(lang, cityFrom[c.city])) : h.cityView}</p>
                 </div>
               </a>
             ))}
