@@ -1,6 +1,6 @@
 import { localizeBuilding } from "@/lib/i18n/names";
 import { fetchBuildingBySlug } from "@/lib/monday";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import BuildingDetailClient from "./BuildingDetailClient";
 import { BuildingLd } from "@/app/components/StructuredData";
 import { getDict } from "@/lib/i18n";
@@ -46,6 +46,11 @@ export async function generateMetadata({ params }) {
 export default async function BuildingPage({ params }) {
   const building = localizeBuilding(params.lang, await fetchBuildingBySlug(params.slug));
   if (!building) notFound();
+  // An older address for this building (it was renamed): send people and
+  // search engines to the current one.
+  if (building.slug !== params.slug) {
+    permanentRedirect(`${params.lang === "en" ? "" : `/${params.lang}`}/buildings/${building.slug}`);
+  }
 
   return (
     <>

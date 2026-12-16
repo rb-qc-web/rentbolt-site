@@ -1,5 +1,6 @@
 import { saveLead, forwardToMonday, leadsConfigured, recordDelivery } from "@/lib/leadStore";
 import { rateLimit, tooMany } from "@/lib/rateLimit";
+import { mondayNamesFor } from "@/lib/monday";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -42,6 +43,10 @@ export async function POST(request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
+  // Public names ("The Maple") plus the real one, for the team.
+  const real = await mondayNamesFor(buildings.map(b => b.id));
+  for (const b of buildings) if (real[b.id]) b.mondayName = real[b.id];
+
   if (!buildings.length) {
     return Response.json({ error: "Your list is empty." }, { status: 400 });
   }

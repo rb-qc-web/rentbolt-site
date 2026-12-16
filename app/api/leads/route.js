@@ -1,5 +1,6 @@
 import { saveLead, forwardToMonday, leadsConfigured, recordDelivery } from "@/lib/leadStore";
 import { rateLimit, tooMany } from "@/lib/rateLimit";
+import { mondayNamesFor } from "@/lib/monday";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -105,6 +106,11 @@ export async function POST(request) {
   }
 
   const record = buildRecord(kind, body);
+  // Listings show a public name ("The Maple"); add the real one for the team.
+  if (record.building?.id) {
+    const real = (await mondayNamesFor([record.building.id]))[record.building.id];
+    if (real) record.building.mondayName = real;
+  }
 
   if (!record.name) {
     return Response.json({ error: "Please enter your name." }, { status: 400 });

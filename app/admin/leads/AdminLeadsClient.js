@@ -144,7 +144,7 @@ export default function AdminLeadsClient() {
     return leads.filter(l => {
       if (kind && l.kind !== kind) return false;
       if (!q) return true;
-      const hay = [l.name, l.email, l.phone, l.company, l.city, l.building?.name]
+      const hay = [l.name, l.email, l.phone, l.company, l.city, l.building?.name, l.building?.mondayName]
         .filter(Boolean).join(" ").toLowerCase();
       return hay.includes(q);
     });
@@ -344,7 +344,7 @@ function Details({ lead }) {
   add("Pet types", lead.petTypes);
   add("Must-haves", lead.mustHaves);
   add("Visit type", lead.visitType);
-  add("Building", lead.building?.name);
+  add("Building", lead.building?.mondayName ? `${lead.building.mondayName} (on the site as "${lead.building.name}")` : lead.building?.name);
   add("Notes", lead.notes || lead.message || lead.note);
 
   const buildings = lead.buildings || [];
