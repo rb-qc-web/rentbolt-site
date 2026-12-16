@@ -16,6 +16,7 @@ const CITY_PHOTOS = {
   ottawa: "/cities/ottawa.jpg",
   london: "/cities/london.jpg",
   "kitchener-waterloo": "/cities/kitchener-waterloo.jpg",
+  mississauga: "/cities/mississauga.jpg",
 };
 const FALLBACK = ["/hero-apartment.jpg", "/cities/montreal.jpg", "/cities/ottawa.jpg", "/cities/kitchener-waterloo.jpg"];
 const NOTE_ICONS = [KeyRound, CalendarCheck, FileCheck2, PenLine];
