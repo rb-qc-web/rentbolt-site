@@ -66,6 +66,7 @@ function bedLabel(t, val) {
 // Default map center: roughly between Montreal and Toronto
 const DEFAULT_CENTER = [45.4, -75.6];
 const DEFAULT_ZOOM = 6;
+const MAX_ZOOM = 15;
 
 const CITY_CENTERS = {
   "Montreal": [45.5017, -73.5673],
@@ -250,6 +251,7 @@ export default function SearchClient({ buildings, totalCount, initialQuery = "" 
   const [activeId, setActiveId] = useState(null);
   const [hoverId, setHoverId] = useState(null);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [atMaxZoom, setAtMaxZoom] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [mapPopup, setMapPopup] = useState(null); // { building, x, y }
 
@@ -450,6 +452,10 @@ export default function SearchClient({ buildings, totalCount, initialQuery = "" 
       if (!mapRef.current || mapInstanceRef.current) return;
 
       const map = L.map(mapRef.current, {
+        // Stop at neighbourhood level. Pins are already moved a few hundred
+        // metres off the real building; past this zoom they would look
+        // precise without being so, and the street detail invites guessing.
+        maxZoom: MAX_ZOOM,
         zoomControl: true,
         scrollWheelZoom: true,
         attributionControl: false,
@@ -488,6 +494,9 @@ export default function SearchClient({ buildings, totalCount, initialQuery = "" 
       L.control.attribution({ position: "bottomright", prefix: false })
         .addAttribution(basemap.attribution)
         .addTo(map);
+
+      // At the closest zoom, offer the exact address through the team.
+      map.on("zoomend", () => setAtMaxZoom(map.getZoom() >= MAX_ZOOM));
 
       mapInstanceRef.current = map;
       setMapLoaded(true);
@@ -644,7 +653,7 @@ export default function SearchClient({ buildings, totalCount, initialQuery = "" 
   const handleCardClick = (b) => {
     setActiveId(b.id);
     if (mapInstanceRef.current && b.lat && b.lng) {
-      mapInstanceRef.current.flyTo([b.lat, b.lng], 15, { duration: 1.2 });
+      mapInstanceRef.current.flyTo([b.lat, b.lng], MAX_ZOOM - 1, { duration: 1.2 });
     }
   };
 
@@ -963,6 +972,13 @@ export default function SearchClient({ buildings, totalCount, initialQuery = "" 
             style would beat the stylesheet and leave it adding dead space
             under the last card. .rb-smap already sets position: relative. */}
         <div className="rb-smap" ref={mapRef}>
+          {atMaxZoom && (
+            <div className="rb-zoomnote" role="status">
+              <strong>{s.zoomTitle}</strong>
+              <span>{s.zoomBody}</span>
+              <a href={lp("/find-a-place")}>{s.zoomCta}</a>
+            </div>
+          )}
           {!mapLoaded && (
             <div className="rb-smap-loading">
               <div className="rb-spinner" />

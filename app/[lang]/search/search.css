@@ -844,3 +844,20 @@
           .rb-sfilters { padding: 10px 12px; }
           .rb-sheader { padding: 10px 12px; }
         }
+
+        /* Shown at the closest zoom: the exact address comes through the team. */
+        .rb-zoomnote {
+          position: absolute; z-index: 1000; left: 50%; bottom: 24px; transform: translateX(-50%);
+          width: min(360px, calc(100% - 32px)); box-sizing: border-box;
+          background: #fff; border-radius: 16px; padding: 18px 20px;
+          box-shadow: 0 18px 40px rgba(20, 44, 140, 0.25); border: 1px solid #E5E7EB;
+          display: grid; gap: 6px; text-align: left; animation: rbZoomIn .25s ease;
+        }
+        .rb-zoomnote strong { font-size: 16px; color: #1F3FBF; }
+        .rb-zoomnote span { font-size: 14px; color: #4B5563; line-height: 1.5; }
+        .rb-zoomnote a {
+          margin-top: 8px; justify-self: start; background: #C9A84C; color: #142C8C;
+          font-weight: 800; font-size: 14px; text-decoration: none; padding: 10px 16px; border-radius: 10px;
+        }
+        @keyframes rbZoomIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @media (prefers-reduced-motion: reduce) { .rb-zoomnote { animation: none; } }
