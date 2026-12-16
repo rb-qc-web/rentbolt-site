@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/LangContext";
 
 // "Watch your building fill up". A 300-unit tower: the owner's own team has
@@ -38,6 +38,38 @@ export default function FillSlider() {
   const f = useT().partners.fill;
   const rank = useMemo(plan, []);
   const [value, setValue] = useState(0);
+
+  // Plays itself once: when the panel comes into view the slider glides from
+  // "Internal only" to "With RentBolt". Touching the slider stops it, and
+  // people who ask for reduced motion see the finished state straight away.
+  const panelRef = useRef(null);
+  const touched = useRef(false);
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setValue(100);
+      return;
+    }
+    let raf = 0;
+    const play = () => {
+      const start = performance.now(), duration = 3600, delay = 400;
+      const step = now => {
+        if (touched.current) return;
+        const t = Math.min(1, Math.max(0, (now - start - delay) / duration));
+        const eased = 1 - Math.pow(1 - t, 3);
+        setValue(Math.round(eased * 100));
+        if (t < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); play(); }
+    }, { threshold: 0.45 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  const stopAuto = () => { touched.current = true; };
   const rb = Math.round((value / 100) * RB_MAX);
   const internal = TOTAL - RB_MAX;
   const vacant = RB_MAX - rb;
@@ -52,7 +84,7 @@ export default function FillSlider() {
 
   return (
     <section className="fs-section">
-      <div className="fs-panel">
+      <div className="fs-panel" ref={panelRef}>
         <div className="fs-copy">
           <h2 className="fs-title">{f.title}</h2>
           <p className="fs-sub">{f.sub}</p>
@@ -72,7 +104,9 @@ export default function FillSlider() {
             className="fs-range"
             type="range" min="0" max="100" step="1"
             value={value}
-            onChange={e => setValue(Number(e.target.value))}
+            onChange={e => { stopAuto(); setValue(Number(e.target.value)); }}
+            onPointerDown={stopAuto}
+            onKeyDown={stopAuto}
             aria-label={f.label}
             aria-valuetext={`${occupancy}%`}
             style={{ "--p": `${value}%` }}
