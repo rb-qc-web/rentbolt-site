@@ -179,6 +179,8 @@ export function SiteFooter() {
           <LangSwitch className="rb-lang rb-lang-footer" />
           <a href={lp("/contact")}>{t.nav.contact}</a>
           <a href={lp("/landlords")}>{f.owners}</a>
+          <a href={lp("/privacy")}>{f.privacy}</a>
+          <a href={lp("/terms")}>{f.terms}</a>
         </div>
       </div>
     </footer>

@@ -37,6 +37,8 @@ export default async function sitemap() {
     ...entries("/find-a-place", { lastModified: now, changeFrequency: "monthly", priority: 0.8 }),
     ...entries("/landlords",    { lastModified: now, changeFrequency: "monthly", priority: 0.7 }),
     ...entries("/contact",      { lastModified: now, changeFrequency: "yearly",  priority: 0.4 }),
+    ...entries("/privacy",      { lastModified: now, changeFrequency: "yearly",  priority: 0.2 }),
+    ...entries("/terms",        { lastModified: now, changeFrequency: "yearly",  priority: 0.2 }),
   ];
 
   // City pages rank for "apartments for rent in <city>", the search that
