@@ -974,6 +974,9 @@ export default function SearchClient({ buildings, totalCount, initialQuery = "" 
         <div className="rb-smap" ref={mapRef}>
           {atMaxZoom && (
             <div className="rb-zoomnote" role="status">
+              <span className="rb-zoomnote-icon" aria-hidden="true">
+                <svg viewBox="308 202 279 394"><polygon points="488,202 308,432 431,432 463,361" fill="#F9CB2E" /><polygon points="587,359 464,357 431,433 391,596" fill="#E9A520" /></svg>
+              </span>
               <strong>{s.zoomTitle}</strong>
               <span>{s.zoomBody}</span>
               <a href={lp("/find-a-place")}>{s.zoomCta}</a>
